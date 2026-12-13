@@ -131,3 +131,4 @@ The project is acceptable for version 1 when all of the following are true:
 6. A SQL-injection test string in search, login, and contact fields does not break or leak data.
 7. All tests pass in CI on the latest commit, and a manual check on a real phone confirms the book page is usable.
 8. `Ravenbooks.sql` and `.env` are not in the Git history.
+9. `npm run validate` passes from a clean checkout and fails if `.env` or a database dump is tracked.

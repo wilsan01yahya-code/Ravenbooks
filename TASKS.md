@@ -15,12 +15,18 @@ Give the agent **one task at a time**. Each task is one branch and one pull requ
 - [ ] **0.7 Database connection.** `src/db.js` using `mysql2` with a connection pool. *Done when:* a test runs `SELECT 1`.
 - [ ] **0.8 Health endpoint.** `GET /health` returns 200 and `{ data: { status: "ok", database: "up" } }`; returns 503 if the database is down. *Done when:* tests cover both cases.
 - [ ] **0.9 README.** How to install, configure `.env`, import the seed, run the app, run the tests. *Done when:* someone else can follow it from a clean machine.
-- [ ] **0.10 Update `AGENTS.md`.** Replace the TODO in "Checks" with the real commands. *Done when:* the commands match `package.json`.
-- [ ] **0.11 Add CI.** A GitHub Actions workflow that runs lint and tests on every pull request. *Done when:* a pull request shows green checks.
+- [ ] **0.10 Single validation gate.** Add `npm run validate` that runs lint, tests, the build (if any), and a cross-platform Node script that fails if Git tracks `.env`, any `.sql` file except `db/seed.sql`, `*.log`, or `node_modules/`. *Done when:* it passes on the clean repo and a test proves it fails when a dummy `.env` is tracked.
+- [ ] **0.11 Update `AGENTS.md`.** Check that the "Checks" section matches the real `npm run validate` behaviour. *Done when:* the commands in the file match `package.json`.
+- [ ] **0.12 Add CI.** A GitHub Actions workflow that runs `npm run validate` on every pull request and push to `main`, on both Linux and Windows, with minimal job permissions. *Done when:* a pull request shows green checks.
+
+## Completion rule
+
+Tick a task only after its "Done when" condition and `npm run validate` pass. Settings outside the code (GitHub rules, hosting, changes to a real database) stay unticked until verified on the live system.
 
 ## Loop 0 review checklist (before moving to Loop 1)
 
 - [ ] All exit criteria in `ROADMAP.md` Loop 0 are true.
+- [ ] `npm run validate` passes on the latest commit, locally and in CI.
 - [ ] `git log` contains no secrets and no database dump.
 - [ ] Retrospective line added to `ROADMAP.md`.
 - [ ] `CHANGELOG.md` updated.

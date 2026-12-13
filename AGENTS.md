@@ -1,90 +1,130 @@
 # AGENTS.md — Ravenbooks
 
-Rules for any AI coding agent working in this repository. Read this file, then `SPEC.md`, then the current phase in `ROADMAP.md` and the open items in `TASKS.md`, before changing anything.
+Rules for any AI coding agent in this repository.
 
-## Project in one paragraph
+## Project
 
-Ravenbooks is a web catalogue that tells people in Djibouti which library holds a book and where to find it on the shelf. The data comes from two libraries and lives in a MySQL/MariaDB database (see `SPEC.md`, section "Data"). Stack: Node.js, Express, MySQL (`mysql2`), Jest.
+Ravenbooks is a web catalogue that tells people in Djibouti which library holds a book and where to find it on the shelf. Stack: Node.js, Express, MySQL (`mysql2`), Jest.
 
 ## Operating principles
 
-- Working code only. Plausibility is not correctness; verify before reporting
-  done.
-- Never fabricate file paths, APIs, commit hashes, command output, or test
-  results. Read the file, run the command, or say what is unknown.
+- Working code only. Plausibility is not correctness; verify before reporting done.
+- Never fabricate file paths, APIs, commit hashes, command output, or test results. Read the file, run the command, or say what is unknown.
 - Say when a premise appears wrong before implementing around it.
-- Ask before proceeding only when a request has multiple plausible
-  interpretations and the choice materially affects the result.
-- Touch only what the task requires. Avoid drive-by refactors, formatting, or
-  cleanup.
-- Keep communication direct and concise. Skip flattery, filler, ceremonial
-  openings, and emoji.
+- Ask before proceeding only when a request has multiple plausible interpretations and the choice materially affects the result. The "Stop and ask first" list below always applies, even when the interpretation seems clear.
+- Touch only what the task requires. No drive-by refactors, formatting, renames, or cleanup.
+- Keep communication direct and concise. No flattery, filler, ceremonial openings, or emoji.
 
-## How to work
+## Documentation routing
 
-1. Do one small task at a time. One task from `TASKS.md` equals one branch and one pull request.
-2. Read a file before editing it. Never rewrite a whole file when a small edit will do.
-3. Keep changes focused. Do not refactor, rename, or reformat code unrelated to the task.
-4. Preserve other people's work: never delete or overwrite files you did not create for this task.
-5. Write or update a test for every behaviour change. If a test is not possible, say why.
-6. Before saying a task is done, run the checks below and report the real output. Never claim a check passed without running it.
-7. When the task is finished, reply with a short summary: what changed, which files, which checks passed. No filler.
-8. If a requirement is unclear or two requirements conflict, stop and ask. Do not guess.
+Read only the documents the task needs. Do not read all of them at the start.
 
-## Checks (run all before finishing a task)
+- `SPEC.md`: requirements, data model, acceptance criteria. Read for any feature or database question.
+- `ROADMAP.md`: loop goals, risks, exit criteria. Read when starting or finishing a loop.
+- `TASKS.md`: the current task list. Read to find your task and mark it done.
+- `CHANGELOG.md`: update for every user-visible change.
 
-> TODO: fill in the real commands once Loop 0 sets up the tooling.
+## Before editing
+
+- State the plan and success criteria in at most five lines, including the verification you expect to run.
+- Read the files you will touch and the nearby callers, consumers, or tests that define their behavior.
+- Match existing project patterns, naming, layout, and style.
+- Resolve ambiguity by reading code or running commands when practical. State assumptions that affect the result.
+- One task from `TASKS.md` equals one branch and one pull request, small enough to review in about 20 minutes.
+
+## Editing
+
+- Use the minimum code or documentation change that solves the stated problem. Prefer a small edit over rewriting a file.
+- No speculative features, abstractions, configurability, or hooks.
+- Clean up orphans created by your own change (unused imports, obsolete helpers).
+- Do not delete pre-existing dead code unless asked; mention it in the summary if it matters.
+- Never delete or overwrite files you did not create for this task.
+- Write or update a test for every behaviour change. If a test is impossible, say why.
+
+## Verification
+
+- Prefer running code, tests, linters, and checks over guessing.
+- Run the smallest meaningful check while iterating, and all checks below before reporting done. Report the real result.
+- If a check fails, fix the cause. Never weaken, skip, or delete a check to make it pass.
+- For UI changes, verify visually (screenshot or rendered output), on a phone-sized width as well.
+
+`npm run validate` is the single gate: lint, tests, build (if any), and a check that no private file (`.env`, database dump, logs, `node_modules`) is tracked by Git.
 
 ```
-git diff --check
-npm run lint
-npm test
-npm run build   # only if a build step exists
+npm run validate
 ```
+
+It does not exist until Loop 0 task 0.10. Until then run `git diff --check`, `npm run lint`, and `npm test` separately.
+
+A task is done only when `npm run validate` passes and its "Done when" condition in `TASKS.md` is met. Settings outside the code (GitHub rules, hosting, real databases) stay pending until verified on the live system.
+
+### Review loop (non-trivial changes)
+
+After the checks pass, get an independent review: a fresh agent session with no memory of the work, a review bot, or the human. Verify every finding against the current diff, fix only real defects, rerun affected checks, and repeat until no actionable findings remain. The session that wrote the code does not review its own work.
+
+## Token and context efficiency
+
+Context is limited, especially for small local models.
+
+**Reading**
+- Search first (`grep`, file search), then read only the needed line ranges. Do not open a whole file longer than about 200 lines unless you must edit it broadly.
+- Never read: `node_modules/`, lockfiles, `dist/`, `build/`, `coverage/`, images, and any `.sql` dump (`Ravenbooks.sql` is about 10 MB). Use `db/seed.sql` or `SPEC.md` for schema questions.
+- Do not re-read a file already in context unless it changed.
+- Run independent reads and commands together in one step.
+
+**Output**
+- Read the full error message and the relevant stack frames before fixing. Trim only noise: use `tail` or `head` on very long logs, and `git diff --stat` before a full diff.
+- Every database query in scripts or tests uses `LIMIT`. Never print whole tables.
+- Run the focused test while working; run the full suite once before finishing.
+
+**Writing**
+- Show only changed hunks, never a whole file you just edited.
+- Do not restate the task or narrate what you are about to do.
+- Final report: at most five lines (what changed, which files, which checks passed, anything unresolved).
+
+**Sessions**
+- One task per session. Start a fresh session for the next task and rely on the repo files, not chat history.
+- If the same step fails twice, stop and report instead of retrying in a loop.
 
 ## Stop and ask first
 
 Stop and ask the human before you:
 
-- change the database schema, add a migration, or run anything that deletes or alters data
-- add, remove, or upgrade a dependency
+- change the database schema, add a migration, or run anything that alters or deletes data
+- add, remove, or upgrade a dependency (check the current version; do not trust memory)
 - run destructive commands (`rm`, `del`, `DROP`, `TRUNCATE`, `git reset --hard`, force-push)
 - touch authentication, sessions, or password handling
-- change `SPEC.md` acceptance criteria or `ROADMAP.md` phases
+- change acceptance criteria in `SPEC.md` or phases in `ROADMAP.md`
 
-## Security rules (non-negotiable)
+## Security (non-negotiable)
 
-- Never commit secrets. Database credentials, session secrets, and API keys live in `.env`, which is git-ignored. Provide a `.env.example` with fake values only.
-- Never commit `Ravenbooks.sql` or any database dump. It contains real user emails and password hashes. Use `db/seed.sql` (sanitised sample data) for development and tests.
-- Every SQL query must be parameterised (`?` placeholders). Never build SQL by concatenating user input.
-- Never return `password` or password hashes in any API response or log line.
-- Escape or sanitise user-generated text (comments, contact messages) before rendering.
-- Hash passwords with bcrypt. Never store or log plain-text passwords.
+- Keep credentials, tokens, sessions, logs, and runtime databases out of the repository. Secrets live in `.env` (git-ignored); keep a `.env.example` with fake values only.
+- Never commit `Ravenbooks.sql` or any dump: it holds real emails and password hashes. Develop and test with `db/seed.sql`.
+- Every SQL query is parameterised (`?`). Never build SQL by concatenating input.
+- Never return or log password hashes. Hash passwords with bcrypt; never store plain text.
+- Escape user-generated text (comments, contact messages) before rendering.
 
 ## Code conventions
 
-- Node.js: current LTS (verify on nodejs.org; pin it in `package.json` `engines`). ES modules. `async`/`await`, no callbacks.
-- Structure: `src/routes`, `src/controllers`, `src/services` (database access and business logic), `src/middleware`, `tests/`.
-- Responses are JSON with a consistent shape: `{ data, error }`. Use correct HTTP status codes.
-- List endpoints are always paginated (default 20, max 100). The `Books` table has about 13,500 rows; never return all of it.
-- Database column names are inconsistent (`Localisation` vs `localisation`, `Titre` vs `title`). Use the names exactly as in the schema, and map them to clean field names in the API layer.
-- User-facing text is French first. Keep all strings in one place so translation is possible later.
+- Node.js current LTS (verify on nodejs.org, pin in `package.json` `engines`). ES modules, `async`/`await`.
+- Layout: `src/routes`, `src/controllers`, `src/services` (database and logic), `src/middleware`, `tests/`.
+- JSON responses use `{ data, error }` with correct HTTP status codes.
+- List endpoints are paginated (default 20, max 100). `Books` has about 13,500 rows.
+- Use column names exactly as in the schema (naming is inconsistent: `Localisation` vs `localisation`); map them to clean field names in the API layer.
+- User-facing text is French first, kept in one place for later translation.
 
-## Git and pull requests
+## Git
 
-- Branch names: `loop-<n>/<short-task>` (example: `loop-1/books-search`).
-- Commit messages: imperative, short (example: `Add paginated books endpoint`).
-- Never commit directly to `main`. Open a pull request, even working alone.
-- A pull request should be small enough to review in about 20 minutes. If it is bigger, split it.
+- Branches: `loop-<n>/<short-task>`. Commits: short, imperative. Never commit directly to `main`.
+- You may commit your own finished task locally. Never push, open a pull request, merge, or change GitHub settings unless explicitly asked.
 
-## Notes for small local models
+## Small local models
 
-If you are a small local model (about 7B parameters):
+- Work on one file or function at a time and ask for the files you need.
+- Do not guess table or column names; check `SPEC.md` or ask.
 
-- Work on exactly one file or function at a time and ask for the files you need.
-- Do not guess table or column names; read `SPEC.md` (Data) or ask.
-- If a tool call fails twice, stop and report instead of retrying in a loop.
+## Maintenance
 
-## Improving these rules
-
-If the agent repeats the same mistake, add a precise rule here. If a rule is never useful, delete it.
+- Keep this file short; every line costs tokens on every task. Add a rule only when it prevents a real repeated mistake.
+- When the user corrects an approach, tighten the relevant rule instead of adding a vague warning.
+- Put each rule in one place only: cross-project habits in your global agent instructions, project behavior here or in `SPEC.md`, reusable workflows in a skill.

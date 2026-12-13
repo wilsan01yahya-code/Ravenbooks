@@ -21,14 +21,15 @@ A loop is finished only when **every** exit criterion is true. Do not start the 
 
 **Depends on:** nothing.
 
-**Tasks (summary):** Git repo and `.gitignore`; Node project; ESLint/Prettier; Jest/Supertest; `.env.example`; sanitised `db/seed.sql`; `GET /health`; fill in the real commands in `AGENTS.md`.
+**Tasks (summary):** Git repo and `.gitignore`; Node project; ESLint/Prettier; Jest/Supertest; `.env.example`; sanitised `db/seed.sql`; `GET /health`; a single `npm run validate` gate that includes a private-file check; CI on Linux and Windows; the real commands in `AGENTS.md`.
 
 **Risks:**
 - Real data or secrets committed by accident. *Mitigation:* `.gitignore` first; check `git status` before the first commit; seed file contains no real users.
 - Local database differs from the dump. *Mitigation:* a script that imports the seed into a local MySQL/MariaDB.
 
 **Exit criteria:**
-- `npm test`, `npm run lint` pass; `GET /health` returns 200 and confirms the database connection.
+- `npm run validate` passes locally and in CI, and fails if `.env` or a database dump is tracked by Git.
+- `GET /health` returns 200 and confirms the database connection.
 - A new machine can run the project from the README commands.
 - `Ravenbooks.sql` and `.env` are confirmed absent from Git.
 
