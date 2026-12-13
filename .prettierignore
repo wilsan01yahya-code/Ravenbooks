@@ -1,0 +1,12 @@
+node_modules/
+.venv/
+coverage/
+Ravenbooks.sql
+.aider*
+AGENTS.md
+CHANGELOG.md
+ROADMAP.md
+SPEC.md
+TASKS.md
+.cline/
+.clinerules/

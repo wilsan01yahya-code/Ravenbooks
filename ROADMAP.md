@@ -143,7 +143,7 @@ After each loop, add one line: what went well, what went wrong, what rule was ad
 
 | Loop | Retrospective |
 |---|---|
-| 0 | |
+| 0 | In progress: foundations and private-file protection were completed; database seed compatibility and live CI remain to be verified. |
 | 1 | |
 | 2 | |
 | 3 | |
