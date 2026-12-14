@@ -75,7 +75,9 @@ A loop is finished only when **every** exit criterion is true. Do not start the 
 
 **Depends on:** Loop 2.
 
-**Delivers:** home and search page, results list, book page with the "Where to find it" block, library page, contact form page.
+**Delivers:** home and search page, results list, book page with the "Where to find it" block. Library pages (F4) are excluded from Loop 3 until the libraries task B is merged.
+
+**Status:** in progress — 3.1 (layout and home page) done locally on `loop-3/home-search-shell`; contact form (F8) is also out of Loop 3 (proposed for Loop 4, with admin reading in Loop 6 — see `TASKS.md`).
 
 **Risks:**
 - Slow pages on poor connections. *Mitigation:* small pages, lazy-load images, test with throttled network.

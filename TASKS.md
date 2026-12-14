@@ -16,7 +16,22 @@ Give the agent **one task at a time**. Each task is one branch and one pull requ
 
 ## Loop 2 tasks
 
-- [x] **2.A Shelf-code parser and location object (no schema).** Add `src/services/location.js` to parse shelf codes defensively (keep raw value), and include a `location` object in every book API response. Missing shelf code returns a clear "Emplacement non renseigné" label. *Done when:* parser tests cover >=10 real examples (including missing/odd values), API tests cover missing location, and `npm run validate` passes. *Status:* local on `loop-2/shelf-location`; not pushed/merged.
+- [x] **2.A Shelf-code parser and location object (no schema).** Add `src/services/location.js` to parse shelf codes defensively (keep raw value), and include a `location` object in every book API response. Missing shelf code returns a clear "Emplacement non renseigné" label. *Done when:* parser tests cover >=10 real examples (including missing/odd values), API tests cover missing location, and `npm run validate` passes. *Status:* merged to `main` at `fbded7a`.
+
+## Loop 3 tasks
+
+- [x] **3.1 Layout and home page.** Frontend decided (recorded in `SPEC.md` section 6: server-rendered Express pages, no new dependency); lightweight French home page at `GET /` with a mobile-first search form. *Done when:* page tests cover the form and escaping of echoed text, the rendered page is checked at phone width, and `npm run validate` passes. *Status:* local on `loop-3/home-search-shell`; not pushed/merged.
+  - Owner check 2026-12-14: home page checked on a real phone — passed (no sideways scrolling, readable text, tappable search).
+- [ ] **3.2 Search results.** Server-rendered results for `GET /recherche`: accent-insensitive search, filter by library, pagination with working page links, and a clear empty state when nothing matches. *Done when:* page tests on the rendered HTML cover found, empty, filtered, and paginated results, and `npm run validate` passes.
+- [ ] **3.3 Book page "Où le trouver".** Server-rendered book page: title, authors, publisher, year, language, description, cover, plus a "Où le trouver" block showing the library, section, and raw shelf code, with fallbacks — "Emplacement non renseigné" for a missing shelf code, a placeholder for a missing cover or ISBN or language, and a not-recorded note for a missing description. *Done when:* page tests cover a complete book, each missing-value fallback, and 404, and `npm run validate` passes.
+- [ ] **3.4 Rendering security.** One shared escape function used for every dynamic value rendered into HTML, security headers on page responses, and a test proving a `<script>` tag in book data is escaped in the output. *Done when:* no page template interpolates unescaped dynamic values, the script-tag test passes, and `npm run validate` passes.
+- [ ] **3.5 Route tests on rendered HTML.** Tests that drive every Loop 3 page route (home, search results, book page) through the real router and assert status, content type, key French text, and escaped output in the HTML. *Done when:* each route has rendered-HTML tests for its success and error cases, and `npm run validate` passes.
+- [ ] **3.6 Accessibility and performance.** `html lang="fr"` on every page, sufficient text contrast, full keyboard use (visible focus, logical order), alt text on cover images, a throttled-network load check, and a page-weight budget of at most 50 KB of HTML/CSS per page (uncompressed, no render-blocking external assets). *Done when:* the checks are recorded with real measurements against the budget, and `npm run validate` passes.
+
+Deferred out of Loop 3:
+
+- Library pages (F4): excluded from Loop 3 until libraries task B (table + API) is merged — B is merged to `main` at `630f7e6`, so schedule F4 separately after 3.6.
+- Contact form (F8): excluded from Loop 3 — proposed for Loop 4, where submission belongs with server-side validation, rate limiting, and the retention policy (`SPEC.md` section 5); admins reading messages stays in Loop 6.
 
 ## Loop 1 review checklist
 

@@ -131,7 +131,7 @@ Seed and data hazards:
 | Tests | Jest and Supertest for the API |
 | Lint/format | ESLint and Prettier |
 | Auth | Server-side sessions or JWT with bcrypt. **TODO** decide in Loop 4. |
-| Frontend | **TODO** decide in Loop 3: server-rendered pages (simplest, fastest on slow connections) or a small separate frontend. |
+| Frontend | Decided (Loop 3): server-rendered pages served by Express — no separate frontend or build step, keeping pages lightweight on slow connections. |
 | Hosting | **TODO** decide before Loop 6. Consider cost, uptime, and latency from Djibouti. |
 
 Always check current versions of dependencies instead of trusting what a model remembers.
