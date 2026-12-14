@@ -237,11 +237,11 @@ export function createPagesController(database) {
         const previous =
           total > 0 && !beyondLastPage && page > 1
             ? `<a href="${escapeHtml(searchHref({ query, library, page: page - 1 }))}">Précédent</a>`
-            : `<span class="disabled">Précédent</span>`;
+            : `<span class="disabled" aria-label="Pas de page précédente"></span>`;
         const next =
           total > 0 && !beyondLastPage && page * RESULTS_PER_PAGE < total
             ? `<a href="${escapeHtml(searchHref({ query, library, page: page + 1 }))}">Suivant</a>`
-            : `<span class="disabled">Suivant</span>`;
+            : `<span class="disabled" aria-label="Pas de page suivante"></span>`;
         const pagination =
           total > 0 && !beyondLastPage
             ? `<nav class="pagination" aria-label="Pagination">${previous}<span>Page ${page} sur ${lastPage}</span>${next}</nav>`
@@ -313,7 +313,7 @@ export function createPagesController(database) {
           `<section class="book-details">` +
           `<h2>${escapeHtml(book.title)}</h2>` +
           (coverUrl
-            ? `<img class="book-cover" loading="lazy" referrerpolicy="no-referrer" alt="Couverture de ${escapeHtml(book.title)}" src="${escapeHtml(coverUrl)}">`
+            ? `<img loading="lazy" referrerpolicy="no-referrer" alt="Couverture de ${escapeHtml(book.title)}" src="${escapeHtml(coverUrl)}">`
             : `<p>Couverture non disponible</p>`) +
           `<p>Auteur : ${escapeHtml(book.authors?.trim() ? book.authors : "non renseigné")}</p>` +
           `<p>Éditeur : ${escapeHtml(book.publisher?.trim() ? book.publisher : "non renseigné")}</p>` +

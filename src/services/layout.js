@@ -187,7 +187,7 @@ button {
   padding-inline: var(--space-4);
 }
 .location-card { border-inline-start: 4px solid var(--color-accent); }
-.book-cover { inline-size: 96px; block-size: 144px; object-fit: cover; }
+.book-details img { inline-size: 96px; block-size: 144px; object-fit: cover; }
 .site-footer {
   border-block-start: 1px solid var(--color-border);
   padding-block: var(--space-4);
