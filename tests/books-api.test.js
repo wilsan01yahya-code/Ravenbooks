@@ -33,6 +33,15 @@ const mappedBook = {
   isbn: "9780000000001",
   library: "Institut_Francais",
   shelfLocation: "Adulte - 936.402 CES",
+  location: {
+    library: "Institut_Francais",
+    shelfCode: "Adulte - 936.402 CES",
+    section: "Adulte",
+    classification: "936.402",
+    authorCode: "CES",
+    recorded: true,
+    label: "Adulte - 936.402 CES"
+  },
   coverUrl: null,
   addedAt: "2024-01-01T00:00:00.000Z",
   views: 3,
@@ -193,6 +202,27 @@ describe("GET /api/books/:id", () => {
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ data: mappedBook, error: null });
     expect(database.calls[0].params).toEqual([7]);
+  });
+
+  test("returns a recorded-location label when shelf code is missing", async () => {
+    const database = createDatabase({
+      book: { ...bookRow, biblio: "UD", Localisation: null }
+    });
+
+    const response = await request(createApp(database)).get("/api/books/7");
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.library).toBe("UD");
+    expect(response.body.data.shelfLocation).toBeNull();
+    expect(response.body.data.location).toEqual({
+      library: "UD",
+      shelfCode: null,
+      section: null,
+      classification: null,
+      authorCode: null,
+      recorded: false,
+      label: "Emplacement non renseigné"
+    });
   });
 
   test("returns 404 when the book does not exist", async () => {

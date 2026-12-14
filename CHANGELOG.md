@@ -12,4 +12,5 @@ Format: [Keep a Changelog](https://keepachangelog.com). Sections per release: Ad
 - Read-only catalogue API: paginated `GET /api/books` with `q`, `library`, `language`, `category`, and `section` filters, plus `GET /api/books/:id`.
 
 ### Changed
+- Book API responses now include a parsed `location` object (library, section, classification, author code, raw shelf code) and a clear "Emplacement non renseigné" label when no shelf location is recorded.
 - `db/seed.sql` now mirrors the production dump's table structure (column names, keys, constraints, collation) while keeping 50 fictional books and two fake accounts.

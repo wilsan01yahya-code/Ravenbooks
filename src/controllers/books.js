@@ -3,6 +3,7 @@ import {
   findBookById,
   listBooks
 } from "../services/books.js";
+import { buildBookLocation } from "../services/location.js";
 
 const DEFAULT_PAGE = 1;
 const DEFAULT_LIMIT = 20;
@@ -69,6 +70,11 @@ function readFilters(query) {
 }
 
 function toBook(row) {
+  const location = buildBookLocation({
+    library: row.biblio,
+    shelfLocation: row.Localisation
+  });
+
   return {
     id: row.id,
     title: row.title,
@@ -82,6 +88,7 @@ function toBook(row) {
     isbn: row.isbn,
     library: row.biblio,
     shelfLocation: row.Localisation,
+    location,
     coverUrl: row.cover_url,
     addedAt: row.added_at,
     views: row.views,

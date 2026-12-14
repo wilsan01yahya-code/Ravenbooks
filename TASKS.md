@@ -14,6 +14,10 @@ Give the agent **one task at a time**. Each task is one branch and one pull requ
 - [x] **1.4 Verify against the full catalogue.** Accent-insensitive search, SQL injection, pagination, and search time on the local dump. *Done when:* the opt-in database suite passes against the full catalogue.
 - [x] **1.5 Documentation.** README API section, CHANGELOG entry, and this task list. *Done when:* the documented parameters and responses match the code.
 
+## Loop 2 tasks
+
+- [x] **2.A Shelf-code parser and location object (no schema).** Add `src/services/location.js` to parse shelf codes defensively (keep raw value), and include a `location` object in every book API response. Missing shelf code returns a clear "Emplacement non renseign?" label. *Done when:* parser tests cover >=10 real examples (including missing/odd values), API tests cover missing location, and `npm run validate` passes. *Status:* local on `loop-2/shelf-location`; not pushed/merged.
+
 ## Loop 1 review checklist
 
 - [x] Acceptance criteria 1 and 3 in `SPEC.md` pass at API level.
