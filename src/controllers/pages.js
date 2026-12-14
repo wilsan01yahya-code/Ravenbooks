@@ -123,10 +123,17 @@ export function createPagesController(database) {
           return;
         }
 
-        const { rows: libraries } = await listLibraries(database, {
-          page: 1,
-          limit: 100
-        });
+        let libraries = [];
+        try {
+          ({ rows: libraries } = await listLibraries(database, {
+            page: 1,
+            limit: 100
+          }));
+        } catch (_error) {
+          // Library options are optional (e.g. an unmigrated database
+          // without a libraries table); the search itself must still work.
+          libraries = [];
+        }
         const filter = buildBooksFilter({
           q: query || undefined,
           library: library || undefined

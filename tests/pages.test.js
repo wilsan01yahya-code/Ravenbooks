@@ -49,13 +49,23 @@ const libraryRows = [
   { id: 2, code: "UD", name: "UD (à confirmer)" }
 ];
 
-function createSearchDatabase({ total = 0, rows = [] } = {}) {
+function createSearchDatabase({
+  total = 0,
+  rows = [],
+  failLibraries = false
+} = {}) {
   const calls = [];
 
   return {
     calls,
     query: async (sql, params) => {
       calls.push({ sql, params });
+
+      if (failLibraries && sql.includes("FROM libraries")) {
+        const error = new Error("Table 'x.libraries' doesn't exist");
+        error.code = "ER_NO_SUCH_TABLE";
+        throw error;
+      }
 
       if (sql.includes("FROM libraries") && sql.includes("COUNT(*)")) {
         return [[{ total: libraryRows.length }]];
@@ -148,6 +158,22 @@ describe("GET /recherche (search results)", () => {
     expect(response.text).toContain("Cette page n’existe pas");
     expect(response.text).toContain("/recherche?q=Gaules&amp;page=1");
     expect(response.text).not.toContain("1 livre trouvé");
+  });
+
+  test("still searches when the libraries table is unavailable", async () => {
+    const database = createSearchDatabase({
+      total: 1,
+      rows: [bookRow],
+      failLibraries: true
+    });
+
+    const response = await request(createApp(database)).get(
+      "/recherche?q=Gaules"
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.text).toContain("César Jules");
+    expect(response.text).toContain("Toutes les bibliothèques");
   });
 
   test("returns 400 for an invalid page", async () => {
