@@ -43,5 +43,22 @@ export function createApp(database) {
   app.use("/api/libraries", createLibrariesRouter(database));
   app.use("/", createPagesRouter(database));
 
+  app.use((_request, response) => {
+    response.status(404).type("html").send(`<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page introuvable — Ravenbooks</title>
+</head>
+<body>
+<h1>Page introuvable</h1>
+<p>La page demandée n’existe pas.</p>
+<p><a href="/">Retour à l'accueil</a></p>
+</body>
+</html>
+`);
+  });
+
   return app;
 }
