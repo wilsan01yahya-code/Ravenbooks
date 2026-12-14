@@ -48,14 +48,17 @@ export function createApp(database) {
   app.use("/", createPagesRouter(database));
 
   app.use((_request, response) => {
-    response.status(404).type("html").send(
-      layout(
-        "Page introuvable — Ravenbooks",
-        `<h1>Page introuvable</h1>
+    response
+      .status(404)
+      .type("html")
+      .send(
+        layout(
+          "Page introuvable — Ravenbooks",
+          `<h1>Page introuvable</h1>
 <p>La page demandée n'existe pas.</p>
 <p><a href="/">Retour à l'accueil</a></p>`
-      )
-    );
+        )
+      );
   });
 
   return app;
