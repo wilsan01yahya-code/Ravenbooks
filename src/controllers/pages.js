@@ -177,7 +177,7 @@ export function createPagesController(database) {
               `<ul>\n${items}\n</ul>`;
 
         const pagination = [];
-        if (!beyondLastPage && page > 1) {
+        if (total > 0 && !beyondLastPage && page > 1) {
           pagination.push(
             `<a href="${escapeHtml(searchHref({ query, library, page: page - 1 }))}">Précédent</a>`
           );

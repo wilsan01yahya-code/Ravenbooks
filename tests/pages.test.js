@@ -161,6 +161,20 @@ describe("GET /recherche (search results)", () => {
     expect(response.text).not.toContain("1 livre trouvé");
   });
 
+  test("shows only the empty state for a high page with zero results", async () => {
+    const database = createSearchDatabase({ total: 0, rows: [] });
+
+    const response = await request(createApp(database)).get(
+      "/recherche?q=zzz&page=5"
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.text).toContain("Aucun livre trouvé");
+    expect(response.text).not.toContain("Cette page n’existe pas");
+    expect(response.text).not.toContain("Précédent");
+    expect(response.text).not.toContain("Suivant");
+  });
+
   test("still searches when the libraries table is unavailable", async () => {
     const originalWarn = console.warn;
     const warnings = [];
