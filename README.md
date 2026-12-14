@@ -60,6 +60,17 @@ Créez un utilisateur limité à cette base. Remplacez `mot-de-passe-local` par 
 & $mysql -u root -p -e "CREATE USER 'ravenbooks'@'127.0.0.1' IDENTIFIED BY 'mot-de-passe-local'; GRANT ALL PRIVILEGES ON ravenbooks.* TO 'ravenbooks'@'127.0.0.1';"
 ```
 
+## How to migrate
+
+Les migrations sont dans `db/migrations/` et s’exécutent avec le script Node `scripts/migrate.js`. Par défaut, la commande est un **dry-run** : elle affiche la base cible et chaque instruction SQL sans rien exécuter.
+
+```powershell
+$env:DB_NAME = "ravenbooks_test"
+npm run migrate
+```
+
+Pour appliquer réellement la migration, ajoutez `--apply`. La base cible doit être `ravenbooks_dev` ou `ravenbooks_test` (toute autre base, dont `ravenbooks`, est refusée). Avant d’appliquer, le script sauvegarde la base avec `mysqldump` dans `BACKUP_DIR` (un dossier hors du dépôt) et s’arrête si la sauvegarde échoue ou si `mysqldump` est introuvable (`MYSQLDUMP_PATH`). Les identifiants d’administration viennent de `MIGRATE_DB_USER` et `MIGRATE_DB_PASSWORD` dans `.env` (jamais commité). Le script est idempotent : il peut être relancé sans danger.
+
 ## Démarrer l’application
 
 ```powershell

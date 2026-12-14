@@ -76,7 +76,7 @@ UD rows use values like `UD-Balballa`, and about 270 of the roughly 420 UD books
 1. `comments.uid` is text (`varchar`) with no foreign key to `user.id`. It must become an integer foreign key to `user.id`.
 2. `Books.likes` is a stored counter that can drift from the `likes` table. Compute the count from `likes`, or keep the counter in sync inside a transaction.
 3. `comments.book_id` and `wishlist.user_id` have no `ON DELETE` rule, so deleting a book or user can fail.
-4. There is no `libraries` table; libraries exist only as text in `Books.biblio`. Create one and link `Books` to it (a migration needing human approval).
+4. There is no `libraries` table; libraries exist only as text in `Books.biblio`. Create one and link `Books` to it (a migration needing human approval). *In progress (Loop 2 B1): `db/migrations/001_create_libraries.sql` adds `libraries` and a `Books.biblio` foreign key; approved for `ravenbooks_test`/`ravenbooks_dev` only.*
 5. Many `description` values are generic publisher boilerplate, many `cover_url` values are empty, and some ISBNs are `0` or missing. Handle all of these gracefully in the UI.
 6. Column naming is inconsistent between tables.
 7. Existing password hashes use the `$2y$` bcrypt prefix (from PHP). The login code must be tested against them before replacing the old system.

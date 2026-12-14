@@ -19,7 +19,10 @@ export function findTrackedPrivateFiles(cwd = process.cwd()) {
       const normalised = file.replaceAll("\\", "/");
       const isEnv = normalised === ".env";
       const isLog = /\.log$/i.test(normalised);
-      const isSql = /\.sql$/i.test(normalised) && normalised !== "db/seed.sql";
+      const isSql =
+        /\.sql$/i.test(normalised) &&
+        normalised !== "db/seed.sql" &&
+        !/^db\/migrations\/[^/]+\.sql$/i.test(normalised);
       const isNodeModules =
         normalised === "node_modules" || normalised.startsWith("node_modules/");
       return isEnv || isLog || isSql || isNodeModules;

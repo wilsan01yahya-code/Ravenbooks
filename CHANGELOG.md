@@ -10,6 +10,7 @@ Format: [Keep a Changelog](https://keepachangelog.com). Sections per release: Ad
 - Project documentation for the AI-assisted workflow: `AGENTS.md`, `SPEC.md`, `ROADMAP.md`, `TASKS.md`.
 - Added the Loop 0 Node.js foundation, health endpoint, seed data, validation gate, and Linux/Windows CI workflow.
 - Read-only catalogue API: paginated `GET /api/books` with `q`, `library`, `language`, `category`, and `section` filters, plus `GET /api/books/:id`.
+- Libraries API: paginated `GET /api/libraries` and `GET /api/libraries/:id`, backed by a new `libraries` table linked to `Books.biblio` by foreign key (migration `001_create_libraries`, run with `npm run migrate`).
 
 ### Changed
 - Book API responses now include a parsed `location` object (library, section, classification, author code, raw shelf code) and a clear "Emplacement non renseigné" label when no shelf location is recorded.
