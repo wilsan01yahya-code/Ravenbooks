@@ -143,7 +143,7 @@ After each loop, add one line: what went well, what went wrong, what rule was ad
 
 | Loop | Retrospective |
 |---|---|
-| 0 | In progress: seed schema mirrors the dump and its import plus live `/health` are verified; `Ravenbooks.sql` is still public on `origin/main` (remote purge blocked on GitHub credentials), and CI has not run. |
+| 0 | Foundations are on `main`: seed import and live `/health` are verified, and `npm run validate` is green on Linux and Windows for push runs. `Ravenbooks.sql` was removed from `origin/main`; the old blob may remain reachable by SHA. The pull-request CI run and a clean-machine install are still unverified. |
 | 1 | |
 | 2 | |
 | 3 | |
