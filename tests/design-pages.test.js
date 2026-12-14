@@ -70,19 +70,64 @@ describe("design pages (3.6b)", () => {
     ).get("/recherche?q=livre");
 
     expect(response.status).toBe(200);
+    expect(response.text).toContain('<ul class="result-list">');
     expect(response.text.match(/class="result-card"/g)).toHaveLength(20);
     expect(Buffer.byteLength(response.text, "utf8")).toBeLessThan(50 * 1024);
   });
 
   test("a book without a cover shows the placeholder", async () => {
+    const rows = [
+      { ...baseBook, id: 1, title: "Alpha", cover_url: null },
+      {
+        ...baseBook,
+        id: 2,
+        title: "Beta",
+        cover_url: "javascript:alert(1)"
+      }
+    ];
     const response = await request(
-      createApp(
-        createBookDatabase({ book: baseBook, library: confirmedLibrary })
-      )
-    ).get("/livre/7");
+      createApp(createSearchDatabase({ total: 2, rows }))
+    ).get("/recherche?q=alpha");
 
-    expect(response.text).toContain("Couverture non disponible");
-    expect(response.text).not.toMatch(/<img/);
+    expect(response.status).toBe(200);
+    expect(response.text).toContain(
+      '<div class="cover-placeholder" aria-hidden="true">A</div>'
+    );
+    expect(response.text).toContain(
+      '<div class="cover-placeholder" aria-hidden="true">B</div>'
+    );
+    expect(response.text).not.toContain('src="javascript:alert(1)"');
+  });
+
+  test("result cards show a shelf chip and the muted fallback", async () => {
+    const rows = [
+      { ...baseBook, id: 1 },
+      { ...baseBook, id: 2, title: "Sans cote", Localisation: null }
+    ];
+    const response = await request(
+      createApp(createSearchDatabase({ total: 2, rows }))
+    ).get("/recherche?q=livre");
+
+    expect(response.text).toContain(
+      '<span class="chip">Adulte - 001 MOZ</span>'
+    );
+    expect(response.text).toContain(
+      '<span class="chip chip-muted">Emplacement non renseigné</span>'
+    );
+  });
+
+  test("pagination shows the current page and disabled states", async () => {
+    const database = createSearchDatabase({ total: 25, rows: [baseBook] });
+    const first = await request(createApp(database)).get("/recherche?q=livre");
+    const second = await request(createApp(database)).get(
+      "/recherche?q=livre&page=2"
+    );
+
+    expect(first.text).toContain("Page 1 sur 2");
+    expect(first.text).toContain('aria-label="Pas de page précédente"');
+    expect(first.text).toContain("/recherche?q=livre&amp;page=2");
+    expect(second.text).toContain("Page 2 sur 2");
+    expect(second.text).toContain('aria-label="Pas de page suivante"');
   });
 
   test("the Où le trouver card comes before the details in the HTML", async () => {
@@ -92,9 +137,11 @@ describe("design pages (3.6b)", () => {
       )
     ).get("/livre/7");
 
-    expect(response.text.indexOf('class="location-card"')).toBeLessThan(
-      response.text.indexOf('class="book-details"')
-    );
+    const locationIndex = response.text.indexOf('class="location-card"');
+    const detailsIndex = response.text.indexOf('class="book-details"');
+
+    expect(locationIndex).toBeGreaterThanOrEqual(0);
+    expect(detailsIndex).toBeGreaterThan(locationIndex);
   });
 
   test("confirmed and unconfirmed library badges use different classes", async () => {
