@@ -1,4 +1,5 @@
 import express from "express";
+import { createBooksRouter } from "./routes/books.js";
 import { testDatabaseConnection } from "./db.js";
 
 export function createApp(database) {
@@ -23,6 +24,8 @@ export function createApp(database) {
       });
     }
   });
+
+  app.use("/api/books", createBooksRouter(database));
 
   return app;
 }

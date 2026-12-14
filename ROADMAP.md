@@ -144,7 +144,7 @@ After each loop, add one line: what went well, what went wrong, what rule was ad
 | Loop | Retrospective |
 |---|---|
 | 0 | In progress: seed schema mirrors the dump and its import plus live `/health` are verified; `Ravenbooks.sql` is still public on `origin/main` (remote purge blocked on GitHub credentials), and CI has not run. |
-| 1 | |
+| 1 | Implemented locally: list/detail endpoints, parameterised filters, accent-insensitive search, and pagination verified against the full 13,528-row catalogue (search under 1 s); merge and CI remain pending on GitHub access. |
 | 2 | |
 | 3 | |
 | 4 | |
