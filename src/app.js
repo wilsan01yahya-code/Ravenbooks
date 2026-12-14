@@ -4,9 +4,24 @@ import { createLibrariesRouter } from "./routes/libraries.js";
 import { createPagesRouter } from "./routes/pages.js";
 import { testDatabaseConnection } from "./db.js";
 
+const SECURITY_HEADERS = {
+  // CSP decisions: default-src 'none' (stricter than 'self'; pages load
+  // nothing from the site) and img-src http: https: (4,167 of 4,271 real
+  // cover URLs are http://books.google.com).
+  "Content-Security-Policy":
+    "default-src 'none'; img-src http: https:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+  "X-Frame-Options": "DENY",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "no-referrer"
+};
+
 export function createApp(database) {
   const app = express();
   app.disable("x-powered-by");
+  app.use((_request, response, next) => {
+    response.set(SECURITY_HEADERS);
+    next();
+  });
 
   app.get("/health", async (_request, response) => {
     try {
@@ -30,6 +45,23 @@ export function createApp(database) {
   app.use("/api/books", createBooksRouter(database));
   app.use("/api/libraries", createLibrariesRouter(database));
   app.use("/", createPagesRouter(database));
+
+  app.use((_request, response) => {
+    response.status(404).type("html").send(`<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page introuvable — Ravenbooks</title>
+</head>
+<body>
+<h1>Page introuvable</h1>
+<p>La page demandée n’existe pas.</p>
+<p><a href="/">Retour à l'accueil</a></p>
+</body>
+</html>
+`);
+  });
 
   return app;
 }

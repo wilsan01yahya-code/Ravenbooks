@@ -14,6 +14,7 @@ Format: [Keep a Changelog](https://keepachangelog.com). Sections per release: Ad
 - Public home page (`GET /`) in French with a search form, served as a lightweight server-rendered page (Loop 3 frontend decision recorded in `SPEC.md` section 6).
 - Search results page (`GET /recherche`) with accent-insensitive search, library filter, pagination, and a clear empty state.
 - Book page (`GET /livre/:id`) with a “Où le trouver” block (library, section, shelf code, “Emplacement non renseigné” fallback) and graceful fallbacks for missing cover, ISBN, language, and description; search result titles now link to it.
+- Security headers on every response (Content-Security-Policy, X-Frame-Options, X-Content-Type-Options, Referrer-Policy; no X-Powered-By), with all dynamic HTML output escaped through one shared function; unmatched routes now get a static “Page introuvable” HTML 404 page.
 
 ### Changed
 - Book API responses now include a parsed `location` object (library, section, classification, author code, raw shelf code) and a clear "Emplacement non renseigné" label when no shelf location is recorded.
