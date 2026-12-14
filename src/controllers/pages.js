@@ -292,7 +292,7 @@ export function createPagesController(database) {
         const isbn = usableIsbn(book.isbn);
 
         const whereLines = [
-          `<p>Bibliothèque : ${escapeHtml(libraryName)}</p>`,
+          `<p><span class="badge ${confirmed ? "badge-confirmed" : "badge-unconfirmed"}">Bibliothèque : ${escapeHtml(libraryName)}</span></p>`,
           confirmed
             ? `<p>Adresse : ${escapeHtml(library.address?.trim() ? library.address : "à confirmer")}</p>` +
               `<p>Horaires : ${escapeHtml(library.opening_hours?.trim() ? library.opening_hours : "à confirmer")}</p>` +
@@ -309,9 +309,11 @@ export function createPagesController(database) {
 
         const content =
           `<p><a href="/recherche">Retour à la recherche</a></p>` +
+          `<section class="location-card"><h2>Où le trouver</h2>${whereLines}</section>` +
+          `<section class="book-details">` +
           `<h2>${escapeHtml(book.title)}</h2>` +
           (coverUrl
-            ? `<img loading="lazy" referrerpolicy="no-referrer" alt="Couverture de ${escapeHtml(book.title)}" src="${escapeHtml(coverUrl)}">`
+            ? `<img class="book-cover" loading="lazy" referrerpolicy="no-referrer" alt="Couverture de ${escapeHtml(book.title)}" src="${escapeHtml(coverUrl)}">`
             : `<p>Couverture non disponible</p>`) +
           `<p>Auteur : ${escapeHtml(book.authors?.trim() ? book.authors : "non renseigné")}</p>` +
           `<p>Éditeur : ${escapeHtml(book.publisher?.trim() ? book.publisher : "non renseigné")}</p>` +
@@ -320,7 +322,7 @@ export function createPagesController(database) {
           (isbn ? `<p>ISBN : ${escapeHtml(isbn)}</p>` : "") +
           `<h3>Description</h3>` +
           `<p>${escapeHtml(book.description?.trim() ? book.description : "Description non renseignée")}</p>` +
-          `<section><h3>Où le trouver</h3>${whereLines}</section>`;
+          `</section>`;
 
         sendHtml(response, 200, layout(`${book.title} — Ravenbooks`, content));
       } catch (_error) {
