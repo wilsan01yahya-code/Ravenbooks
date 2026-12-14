@@ -137,6 +137,19 @@ describe("GET /recherche (search results)", () => {
     expect(secondResponse.text).not.toContain("Suivant");
   });
 
+  test("shows a page-does-not-exist message beyond the last page", async () => {
+    const database = createSearchDatabase({ total: 1, rows: [] });
+
+    const response = await request(createApp(database)).get(
+      "/recherche?q=Gaules&page=999"
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.text).toContain("Cette page n’existe pas");
+    expect(response.text).toContain("/recherche?q=Gaules&amp;page=1");
+    expect(response.text).not.toContain("1 livre trouvé");
+  });
+
   test("returns 400 for an invalid page", async () => {
     const database = createSearchDatabase();
 

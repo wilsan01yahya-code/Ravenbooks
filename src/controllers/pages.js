@@ -149,14 +149,18 @@ export function createPagesController(database) {
           )
           .join("\n");
 
-        const summary =
-          total === 0
+        const lastPage = Math.ceil(total / RESULTS_PER_PAGE);
+        const beyondLastPage = total > 0 && page > lastPage;
+
+        const summary = beyondLastPage
+          ? `<p>Cette page n’existe pas. <a href="${escapeHtml(searchHref({ query, library, page: 1 }))}">Aller à la première page</a></p>`
+          : total === 0
             ? `<p>Aucun livre trouvé. Vérifiez l’orthographe ou élargissez votre recherche.</p>`
             : `<p>${total === 1 ? "1 livre trouvé" : `${escapeHtml(total)} livres trouvés`}</p>` +
               `<ul>\n${items}\n</ul>`;
 
         const pagination = [];
-        if (page > 1) {
+        if (!beyondLastPage && page > 1) {
           pagination.push(
             `<a href="${escapeHtml(searchHref({ query, library, page: page - 1 }))}">Précédent</a>`
           );
