@@ -16,7 +16,15 @@ Give the agent **one task at a time**. Each task is one branch and one pull requ
 
 ## Loop 2 tasks
 
-- [x] **2.A Shelf-code parser and location object (no schema).** Add `src/services/location.js` to parse shelf codes defensively (keep raw value), and include a `location` object in every book API response. Missing shelf code returns a clear "Emplacement non renseigné" label. *Done when:* parser tests cover >=10 real examples (including missing/odd values), API tests cover missing location, and `npm run validate` passes. *Status:* local on `loop-2/shelf-location`; not pushed/merged.
+- [x] **2.A Shelf-code parser and location object (no schema).** Add `src/services/location.js` to parse shelf codes defensively (keep raw value), and include a `location` object in every book API response. Missing shelf code returns a clear "Emplacement non renseigné" label. *Done when:* parser tests cover >=10 real examples (including missing/odd values), API tests cover missing location, and `npm run validate` passes. *Status:* merged to `main` at `fbded7a`.
+
+## Loop 3 tasks
+
+- [x] **3.1 Frontend decision and home/search shell.** Decide the frontend (recorded in `SPEC.md` section 6: server-rendered Express pages, no new dependency) and serve a lightweight French home page at `GET /` with a mobile-first search form. *Done when:* page tests cover the form and escaping of echoed text, the rendered page is checked at phone width, and `npm run validate` passes. *Status:* local on `loop-3/home-search-shell`; not pushed/merged.
+- [ ] **3.2 Search results page.** Server-rendered results for `GET /recherche` using the catalogue service (accent-insensitive search, filters, pagination): escaped titles/authors, cover placeholder when `cover_url` is empty, lazy-loaded images, and prev/next pagination links. *Done when:* page tests cover found, empty, and invalid input, and `npm run validate` passes.
+- [ ] **3.3 Book page.** Server-rendered book page with a "Where to find it" block: library name (linking to the library page), city/address or "à confirmer" placeholder, section, raw shelf code, the not-recorded label when missing, and a map link only when one is confirmed. *Done when:* page tests cover found, missing shelf code, and 404, and `npm run validate` passes.
+- [ ] **3.4 Library pages.** Server-rendered library pages listing confirmed details or "à confirmer" placeholders, linking to that library's books. *Done when:* page tests cover list/detail/404 and `npm run validate` passes.
+- [ ] **3.5 Contact form page.** Server-rendered contact form storing a message after server-side validation and escaping. *Done when:* page/API tests cover valid, invalid, and oversized input, and `npm run validate` passes.
 
 ## Loop 1 review checklist
 
