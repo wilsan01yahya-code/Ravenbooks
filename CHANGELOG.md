@@ -17,6 +17,7 @@ Format: [Keep a Changelog](https://keepachangelog.com). Sections per release: Ad
 - Security headers on every response (Content-Security-Policy, X-Frame-Options, X-Content-Type-Options, Referrer-Policy; no X-Powered-By), with all dynamic HTML output escaped through one shared function; unmatched routes now get a static “Page introuvable” HTML 404 page.
 
 ### Changed
+- Search results now use accessible book cards with cover thumbnails or letter placeholders, library badges, shelf-code chips, and full-size pagination controls; the book page leads with an “Où le trouver” card and keeps book details below.
 - Redesigned the home page with a shared server-rendered layout: design tokens in one inline `<style>` block, navy header with site-wide search, footer confirmation note, light/dark modes, and logical CSS properties. The same layout now wraps error and 404 pages.
 - Book API responses now include a parsed `location` object (library, section, classification, author code, raw shelf code) and a clear "Emplacement non renseigné" label when no shelf location is recorded.
 - `db/seed.sql` now mirrors the production dump's table structure (column names, keys, constraints, collation) while keeping 50 fictional books and two fake accounts.
