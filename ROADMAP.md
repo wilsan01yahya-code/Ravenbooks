@@ -143,7 +143,7 @@ After each loop, add one line: what went well, what went wrong, what rule was ad
 
 | Loop | Retrospective |
 |---|---|
-| 0 | In progress: foundations are on `loop-0/foundations`; the seed schema now mirrors the dump, but `Ravenbooks.sql` is still public on `main`, and live CI plus the seed import remain unverified. |
+| 0 | In progress: seed schema mirrors the dump and its import plus live `/health` are verified; `Ravenbooks.sql` is still public on `origin/main` (remote purge blocked on GitHub credentials), and CI has not run. |
 | 1 | |
 | 2 | |
 | 3 | |

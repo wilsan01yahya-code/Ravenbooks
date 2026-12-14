@@ -6,7 +6,7 @@ Give the agent **one task at a time**. Each task is one branch and one pull requ
 
 ## Loop 0 tasks
 
-- [ ] **0.1 Protect secrets.** Create `.gitignore` (`node_modules/`, `.env`, `*.log`, `*.sql` except `db/seed.sql`). Confirm `Ravenbooks.sql` is not tracked. *Done when:* `git status` shows no dump or `.env`. *Blocked:* `origin/main` still tracks `Ravenbooks.sql`; purging it needs a history rewrite and force-push (human approval).
+- [ ] **0.1 Protect secrets.** Create `.gitignore` (`node_modules/`, `.env`, `*.log`, `*.sql` except `db/seed.sql`). Confirm `Ravenbooks.sql` is not tracked. *Done when:* `git status` shows no dump or `.env`. *Blocked:* `origin/main` still tracks `Ravenbooks.sql`; purging it needs a history rewrite and force-push (blocked on GitHub credentials).
 - [x] **0.2 Create the Node project.** `package.json` with the current LTS in `engines`, ES modules, folders `src/` and `tests/`. *Done when:* `npm install` runs cleanly.
 - [x] **0.3 Add linting and formatting.** ESLint and Prettier with `npm run lint`. *Done when:* the command passes on an empty project.
 - [x] **0.4 Add the test runner.** Jest and Supertest with `npm test` and one trivial passing test. *Done when:* `npm test` passes.
