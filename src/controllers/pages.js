@@ -232,7 +232,7 @@ export function createPagesController(database) {
           : total === 0
             ? `<p>Aucun livre trouvé. Vérifiez l'orthographe ou élargissez votre recherche.</p>`
             : `<p>${total === 1 ? "1 livre trouvé" : `${escapeHtml(total)} livres trouvés`}</p>` +
-              `<ul>\n${items}\n</ul>`;
+              `<ul class="result-list">\n${items}\n</ul>`;
 
         const previous =
           total > 0 && !beyondLastPage && page > 1
