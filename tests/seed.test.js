@@ -53,12 +53,12 @@ describe("seed schema", () => {
     }
   });
 
-  test("contains 50 sample books from both libraries", () => {
+  test("contains 51 sample books from both libraries", () => {
     const start = seed.indexOf("INSERT INTO `Books`");
     const end = seed.indexOf("INSERT INTO `user`", start);
     const books = seed.slice(start, end);
 
-    expect(books.match(/\n  \('/g) ?? []).toHaveLength(50);
+    expect(books.match(/\n  \('/g) ?? []).toHaveLength(51);
     expect(books).toContain("'Institut_Francais'");
     expect(books).toContain("'UD'");
   });

@@ -7,6 +7,7 @@ export function createPagesRouter(database) {
 
   router.get("/", controller.home);
   router.get("/recherche", controller.search);
+  router.get("/livre/:id", controller.book);
 
   return router;
 }

@@ -26,6 +26,15 @@ export async function listLibraries(database, { page, limit }) {
   return { rows, total };
 }
 
+export async function findLibraryByCode(database, code) {
+  const [rows] = await database.query(
+    `SELECT ${LIBRARY_COLUMNS} FROM libraries WHERE code = ? LIMIT 1`,
+    [code]
+  );
+
+  return rows[0] ?? null;
+}
+
 export async function findLibraryById(database, id) {
   const [rows] = await database.query(
     `SELECT ${LIBRARY_COLUMNS} FROM libraries WHERE id = ? LIMIT 1`,

@@ -169,7 +169,8 @@ VALUES
   ('Urbanisme', 'Mona Abdi', 'Université de test', 2022, NULL, 'Urbanisme', 'fr', '', 'UD', NULL, NULL, 'Cours fictif d''urbanisme.'),
   ('Sociologie', 'Ayan Farah', 'Université de test', 2020, NULL, 'Sociologie', 'fr', '9780000000048', 'UD', 'UD-Balballa', NULL, 'Cours fictif de sociologie.'),
   ('Gestion de projet', 'Bilal Mohamed', 'Université de test', 2023, NULL, 'Gestion', 'fr', '9780000000049', 'UD', NULL, NULL, 'Cours fictif de gestion de projet.'),
-  ('Droit commercial', 'Zeinab Ali', 'Université de test', 2021, NULL, 'Droit', NULL, '9780000000050', 'UD', 'UD-Balballa', NULL, 'Cours fictif de droit commercial.');
+  ('Droit commercial', 'Zeinab Ali', 'Université de test', 2021, NULL, 'Droit', NULL, '9780000000050', 'UD', 'UD-Balballa', NULL, 'Cours fictif de droit commercial.'),
+  ('<script>alert(1)</script> Livre de test', 'Auteur Test', 'Editions Exemple', 2024, NULL, 'Test', 'fr', '9780000000051', 'Institut_Francais', 'Adulte - 001 TES', NULL, 'Livre fictif pour tester l''échappement HTML.');
 
 
 INSERT INTO `user`
