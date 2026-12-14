@@ -1,4 +1,4 @@
-import {
+﻿import {
   buildBooksFilter,
   findBookById,
   listBooks
@@ -6,6 +6,7 @@ import {
 import { findLibraryByCode, listLibraries } from "../services/libraries.js";
 import { buildBookLocation } from "../services/location.js";
 import { escapeHtml } from "../services/escape.js";
+import { layout } from "../services/layout.js";
 
 const RESULTS_PER_PAGE = 20;
 let librariesMissingWarned = false;
@@ -14,41 +15,9 @@ function sendHtml(response, status, html) {
   return response.status(status).type("html").send(html);
 }
 
-const PAGE_STYLE = `
-body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 42rem; padding: 1rem; line-height: 1.5; }
-h1 { font-size: 1.75rem; }
-form { display: flex; flex-direction: column; gap: 0.5rem; }
-input, select, button { font: inherit; padding: 0.75rem; }
-button { cursor: pointer; }
-nav a { margin-right: 1rem; }
-img { max-width: 100%; height: auto; }
-`;
-
-function layout(title, content) {
-  return `<!doctype html>
-<html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(title)}</title>
-<style>${PAGE_STYLE}</style>
-</head>
-<body>
-<header>
-<h1>Ravenbooks</h1>
-<p>Trouvez dans quelle bibliothèque à Djibouti se trouve un livre, et où le trouver sur l’étagère.</p>
-</header>
-<main>
-${content}
-</main>
-</body>
-</html>
-`;
-}
-
 function searchForm({ query, library, libraries = [] }) {
   const options = [
-    `<option value=""${library ? "" : " selected"}>Toutes les bibliothèques</option>`,
+    `<option value=""${library ? "" : " selected"}>Toutes les biblioth��ques</option>`,
     ...libraries.map(
       (entry) =>
         `<option value="${escapeHtml(entry.code)}"${entry.code === library ? " selected" : ""}>${escapeHtml(entry.name ?? entry.code)}</option>`
@@ -58,7 +27,7 @@ function searchForm({ query, library, libraries = [] }) {
   return `<form method="get" action="/recherche" role="search">
 <label for="q">Rechercher un livre</label>
 <input id="q" name="q" type="search" value="${escapeHtml(query)}" placeholder="Titre, auteur ou ISBN" autocomplete="off">
-<label for="library">Bibliothèque</label>
+<label for="library">Biblioth��que</label>
 <select id="library" name="library">
 ${options}
 </select>
@@ -67,11 +36,15 @@ ${options}
 }
 
 function homeSearchForm(query) {
-  return `<form method="get" action="/recherche" role="search">
+  return `<section class="hero">
+<h1>Trouver un livre �� Djibouti</h1>
+<p class="lead">Recherchez un titre, un auteur ou un ISBN pour savoir quelle biblioth��que a le livre et o�� il se trouve sur l�?TǸtag��re.</p>
+<form method="get" action="/recherche" role="search">
 <label for="q">Rechercher un livre</label>
 <input id="q" name="q" type="search" value="${escapeHtml(query)}" placeholder="Titre, auteur ou ISBN" autocomplete="off">
 <button type="submit">Rechercher</button>
-</form>`;
+</form>
+</section>`;
 }
 
 function searchHref({ query, library, page }) {
@@ -90,7 +63,7 @@ function sendErrorPage(response, status, message) {
   sendHtml(
     response,
     status,
-    layout("Erreur — Ravenbooks", `<p>${escapeHtml(message)}</p>`)
+    layout("Erreur �?" Ravenbooks", `<p>${escapeHtml(message)}</p>`)
   );
 }
 
@@ -106,7 +79,7 @@ function readPage(value) {
 }
 
 const LANGUAGE_NAMES = {
-  fr: "Français",
+  fr: "Fran��ais",
   en: "Anglais",
   ar: "Arabe",
   de: "Allemand",
@@ -118,7 +91,7 @@ const LANGUAGE_NAMES = {
 function languageLabel(code) {
   const trimmed = typeof code === "string" ? code.trim() : "";
   if (!trimmed) {
-    return "Langue non renseignée";
+    return "Langue non renseignǸe";
   }
   return LANGUAGE_NAMES[trimmed.toLowerCase()] ?? trimmed;
 }
@@ -167,8 +140,9 @@ export function createPagesController(database) {
         response,
         200,
         layout(
-          "Ravenbooks — Catalogue des bibliothèques de Djibouti",
-          homeSearchForm(query)
+          "Ravenbooks �?" Catalogue des biblioth��ques de Djibouti",
+          homeSearchForm(query),
+          { searchValue: query }
         )
       );
     },
@@ -184,7 +158,7 @@ export function createPagesController(database) {
             : "";
 
         if (page === null) {
-          sendErrorPage(response, 400, "Paramètre invalide : page");
+          sendErrorPage(response, 400, "Param��tre invalide : page");
           return;
         }
 
@@ -223,9 +197,9 @@ export function createPagesController(database) {
           .map(
             (book) =>
               `<li><strong><a href="/livre/${escapeHtml(book.id)}">${escapeHtml(book.title)}</a></strong>` +
-              `${book.authors ? ` — ${escapeHtml(book.authors)}` : ""}` +
+              `${book.authors ? ` �?" ${escapeHtml(book.authors)}` : ""}` +
               `${book.publishedDate ? ` (${escapeHtml(book.publishedDate)})` : ""}` +
-              `<br>Bibliothèque : ${escapeHtml(book.biblio)}` +
+              `<br>Biblioth��que : ${escapeHtml(book.biblio)}` +
               `${book.Localisation ? `<br>Cote : ${escapeHtml(book.Localisation)}` : ""}</li>`
           )
           .join("\n");
@@ -234,16 +208,16 @@ export function createPagesController(database) {
         const beyondLastPage = total > 0 && page > lastPage;
 
         const summary = beyondLastPage
-          ? `<p>Cette page n’existe pas. <a href="${escapeHtml(searchHref({ query, library, page: 1 }))}">Aller à la première page</a></p>`
+          ? `<p>Cette page n�?Texiste pas. <a href="${escapeHtml(searchHref({ query, library, page: 1 }))}">Aller �� la premi��re page</a></p>`
           : total === 0
-            ? `<p>Aucun livre trouvé. Vérifiez l’orthographe ou élargissez votre recherche.</p>`
-            : `<p>${total === 1 ? "1 livre trouvé" : `${escapeHtml(total)} livres trouvés`}</p>` +
+            ? `<p>Aucun livre trouvǸ. VǸrifiez l�?Torthographe ou Ǹlargissez votre recherche.</p>`
+            : `<p>${total === 1 ? "1 livre trouvǸ" : `${escapeHtml(total)} livres trouvǸs`}</p>` +
               `<ul>\n${items}\n</ul>`;
 
         const pagination = [];
         if (total > 0 && !beyondLastPage && page > 1) {
           pagination.push(
-            `<a href="${escapeHtml(searchHref({ query, library, page: page - 1 }))}">Précédent</a>`
+            `<a href="${escapeHtml(searchHref({ query, library, page: page - 1 }))}">PrǸcǸdent</a>`
           );
         }
         if (page * RESULTS_PER_PAGE < total) {
@@ -256,9 +230,10 @@ export function createPagesController(database) {
           response,
           200,
           layout(
-            "Recherche — Ravenbooks",
+            "Recherche �?" Ravenbooks",
             `${searchForm({ query, library, libraries })}\n${summary}` +
-              `${pagination.length ? `\n<nav>${pagination.join("")}</nav>` : ""}`
+              `${pagination.length ? `\n<nav>${pagination.join("")}</nav>` : ""}`,
+            { searchValue: query }
           )
         );
       } catch (_error) {
@@ -270,7 +245,7 @@ export function createPagesController(database) {
       try {
         const id = readPage(request.params.id);
         if (id === null) {
-          sendErrorPage(response, 400, "Paramètre invalide : id");
+          sendErrorPage(response, 400, "Param��tre invalide : id");
           return;
         }
 
@@ -290,43 +265,43 @@ export function createPagesController(database) {
         const confirmed = Boolean(library?.is_confirmed);
         const libraryName = library?.name?.trim()
           ? library.name
-          : `${book.biblio ?? ""} (à confirmer)`;
+          : `${book.biblio ?? ""} (�� confirmer)`;
         const mapUrl = confirmed ? httpUrl(library.map_url) : null;
         const coverUrl = httpUrl(book.cover_url);
         const isbn = usableIsbn(book.isbn);
 
         const whereLines = [
-          `<p>Bibliothèque : ${escapeHtml(libraryName)}</p>`,
+          `<p>Biblioth��que : ${escapeHtml(libraryName)}</p>`,
           confirmed
-            ? `<p>Adresse : ${escapeHtml(library.address?.trim() ? library.address : "à confirmer")}</p>` +
-              `<p>Horaires : ${escapeHtml(library.opening_hours?.trim() ? library.opening_hours : "à confirmer")}</p>` +
-              `<p>Téléphone : ${escapeHtml(library.phone?.trim() ? library.phone : "à confirmer")}</p>`
-            : `<p>Adresse, horaires et téléphone : à confirmer</p>`,
+            ? `<p>Adresse : ${escapeHtml(library.address?.trim() ? library.address : "�� confirmer")}</p>` +
+              `<p>Horaires : ${escapeHtml(library.opening_hours?.trim() ? library.opening_hours : "�� confirmer")}</p>` +
+              `<p>TǸlǸphone : ${escapeHtml(library.phone?.trim() ? library.phone : "�� confirmer")}</p>`
+            : `<p>Adresse, horaires et tǸlǸphone : �� confirmer</p>`,
           mapUrl
             ? `<p><a href="${escapeHtml(mapUrl)}">Voir sur la carte</a></p>`
             : "",
           location.section
             ? `<p>Section : ${escapeHtml(location.section)}</p>`
             : "",
-          `<p>Cote : ${escapeHtml(location.recorded ? location.shelfCode : "Emplacement non renseigné")}</p>`
+          `<p>Cote : ${escapeHtml(location.recorded ? location.shelfCode : "Emplacement non renseignǸ")}</p>`
         ].join("");
 
         const content =
-          `<p><a href="/recherche">Retour à la recherche</a></p>` +
+          `<p><a href="/recherche">Retour �� la recherche</a></p>` +
           `<h2>${escapeHtml(book.title)}</h2>` +
           (coverUrl
             ? `<img loading="lazy" referrerpolicy="no-referrer" alt="Couverture de ${escapeHtml(book.title)}" src="${escapeHtml(coverUrl)}">`
             : `<p>Couverture non disponible</p>`) +
-          `<p>Auteur : ${escapeHtml(book.authors?.trim() ? book.authors : "non renseigné")}</p>` +
-          `<p>Éditeur : ${escapeHtml(book.publisher?.trim() ? book.publisher : "non renseigné")}</p>` +
-          `<p>Année : ${escapeHtml(book.publishedDate ? book.publishedDate : "non renseignée")}</p>` +
+          `<p>Auteur : ${escapeHtml(book.authors?.trim() ? book.authors : "non renseignǸ")}</p>` +
+          `<p>�%diteur : ${escapeHtml(book.publisher?.trim() ? book.publisher : "non renseignǸ")}</p>` +
+          `<p>AnnǸe : ${escapeHtml(book.publishedDate ? book.publishedDate : "non renseignǸe")}</p>` +
           `<p>Langue : ${escapeHtml(languageLabel(book.language))}</p>` +
           (isbn ? `<p>ISBN : ${escapeHtml(isbn)}</p>` : "") +
           `<h3>Description</h3>` +
-          `<p>${escapeHtml(book.description?.trim() ? book.description : "Description non renseignée")}</p>` +
-          `<section><h3>Où le trouver</h3>${whereLines}</section>`;
+          `<p>${escapeHtml(book.description?.trim() ? book.description : "Description non renseignǸe")}</p>` +
+          `<section><h3>O�� le trouver</h3>${whereLines}</section>`;
 
-        sendHtml(response, 200, layout(`${book.title} — Ravenbooks`, content));
+        sendHtml(response, 200, layout(`${book.title} �?" Ravenbooks`, content));
       } catch (_error) {
         sendErrorPage(response, 500, "Erreur interne");
       }
