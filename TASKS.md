@@ -1,8 +1,27 @@
 # TASKS.md — Ravenbooks
 
-Current loop: **Loop 0 — Foundations** (see `ROADMAP.md`).
+Current loop: **Loop 1 — Read-only catalogue API** (see `ROADMAP.md`).
 
 Give the agent **one task at a time**. Each task is one branch and one pull request. Tick the box only after the checks pass and the pull request is merged.
+
+> Loop 1 tasks 1.1–1.5 are ticked after local verification; the pull request, merge, and CI remain pending (see the review checklist). Loop 0 tasks 0.1 and 0.12 also remain blocked on GitHub access.
+
+## Loop 1 tasks
+
+- [x] **1.1 Catalogue service.** `src/services/books.js` with parameterised search (`q`), filters (`library`, `language`, `category`, `section`), pagination, and field mapping. *Done when:* unit tests cover clause building, LIKE escaping, and page offsets.
+- [x] **1.2 List endpoint.** `GET /api/books` with default page 1, default limit 20, maximum 100, and a `pagination` block. *Done when:* API tests cover normal, filtered, empty, and invalid input.
+- [x] **1.3 Detail endpoint.** `GET /api/books/:id` with 404 for a missing book and 400 for an invalid id. *Done when:* API tests cover found, missing, and invalid ids.
+- [x] **1.4 Verify against the full catalogue.** Accent-insensitive search, SQL injection, pagination, and search time on the local dump. *Done when:* the opt-in database suite passes against the full catalogue.
+- [x] **1.5 Documentation.** README API section, CHANGELOG entry, and this task list. *Done when:* the documented parameters and responses match the code.
+
+## Loop 1 review checklist
+
+- [x] Acceptance criteria 1 and 3 in `SPEC.md` pass at API level.
+- [x] Pagination defaults and maximum are enforced.
+- [x] Tests cover empty results, bad input, accents, injection, and full-catalogue timing.
+- [x] Independent review completed; the offset-overflow finding was fixed and re-checked.
+- [x] `npm run validate` passes.
+- [ ] Merge to `main` and CI green on the latest commit (blocked on GitHub credentials and Loop 0 CI).
 
 ## Loop 0 tasks
 
@@ -23,7 +42,7 @@ Give the agent **one task at a time**. Each task is one branch and one pull requ
 
 Tick a task only after its "Done when" condition and `npm run validate` pass. Settings outside the code (GitHub rules, hosting, changes to a real database) stay unticked until verified on the live system.
 
-## Loop 0 review checklist (before moving to Loop 1)
+## Loop 0 review checklist (still open)
 
 - [ ] All exit criteria in `ROADMAP.md` Loop 0 are true.
 - [ ] `npm run validate` passes on the latest commit, locally and in CI.
@@ -33,4 +52,4 @@ Tick a task only after its "Done when" condition and `npm run validate` pass. Se
 
 ## Next loop preview (do not start yet)
 
-Loop 1: paginated and searchable `GET /api/books`, and `GET /api/books/:id`.
+Loop 2: a `libraries` table, `GET /api/libraries`, and library plus parsed shelf-code details in book responses.
