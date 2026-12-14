@@ -8,9 +8,10 @@ describe("GET / (home page)", () => {
     expect(response.status).toBe(200);
     expect(response.headers["content-type"]).toContain("text/html");
     expect(response.text).toContain('<html lang="fr">');
-    expect(response.text).toContain("Ravenbooks</title>");
+    expect(response.text).toContain("<title>Ravenbooks");
     expect(response.text).toContain('action="/recherche"');
     expect(response.text).toContain('name="q"');
+    expect(response.text).not.toContain('name="library"');
     expect(response.text.length).toBeLessThan(5000);
   });
 

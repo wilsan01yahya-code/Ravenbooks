@@ -28,7 +28,7 @@ function layout(title, content) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(title)} — Ravenbooks</title>
+<title>${escapeHtml(title)}</title>
 <style>${PAGE_STYLE}</style>
 </head>
 <body>
@@ -64,6 +64,14 @@ ${options}
 </form>`;
 }
 
+function homeSearchForm(query) {
+  return `<form method="get" action="/recherche" role="search">
+<label for="q">Rechercher un livre</label>
+<input id="q" name="q" type="search" value="${escapeHtml(query)}" placeholder="Titre, auteur ou ISBN" autocomplete="off">
+<button type="submit">Rechercher</button>
+</form>`;
+}
+
 function searchHref({ query, library, page }) {
   const params = new URLSearchParams();
   if (query) {
@@ -80,7 +88,7 @@ function sendErrorPage(response, status, message) {
   response
     .status(status)
     .type("html")
-    .send(layout("Erreur", `<p>${escapeHtml(message)}</p>`));
+    .send(layout("Erreur — Ravenbooks", `<p>${escapeHtml(message)}</p>`));
 }
 
 function readPage(value) {
@@ -97,14 +105,14 @@ function readPage(value) {
 export function createPagesController(database) {
   return {
     home(request, response) {
-      const query = typeof request.query.q === "string" ? request.query.q : "";
+      const query = request.query.q ?? "";
       response
         .status(200)
         .type("html")
         .send(
           layout(
-            "Catalogue des bibliothèques de Djibouti",
-            searchForm({ query, library: "" })
+            "Ravenbooks — Catalogue des bibliothèques de Djibouti",
+            homeSearchForm(query)
           )
         );
     },
@@ -193,7 +201,7 @@ export function createPagesController(database) {
           .type("html")
           .send(
             layout(
-              "Recherche",
+              "Recherche — Ravenbooks",
               `${searchForm({ query, library, libraries })}\n${summary}` +
                 `${pagination.length ? `\n<nav>${pagination.join("")}</nav>` : ""}`
             )
