@@ -47,6 +47,35 @@ function homeSearchForm(query) {
 </section>`;
 }
 
+function coverPlaceholder(title) {
+  const first = [...title.trim()][0] ?? "?";
+  return `<div class="cover-placeholder" aria-hidden="true">${escapeHtml(first)}</div>`;
+}
+
+function resultCard(book) {
+  const coverUrl = httpUrl(book.cover_url);
+  const cover = coverUrl
+    ? `<img loading="lazy" referrerpolicy="no-referrer" alt="Couverture de ${escapeHtml(book.title)}" src="${escapeHtml(coverUrl)}">`
+    : coverPlaceholder(book.title);
+  const authors = book.authors ? ` — ${escapeHtml(book.authors)}` : "";
+  const published = book.publishedDate
+    ? ` (${escapeHtml(book.publishedDate)})`
+    : "";
+  const shelf = book.Localisation
+    ? `<span class="chip">${escapeHtml(book.Localisation)}</span>`
+    : `<span class="chip chip-muted">Emplacement non renseigné</span>`;
+
+  return `<li class="result-card">
+${cover}
+<div>
+<h2><a href="/livre/${escapeHtml(book.id)}">${escapeHtml(book.title)}</a></h2>
+<p class="result-meta">${authors}${published}</p>
+<span class="badge badge-unconfirmed">Bibliothèque : ${escapeHtml(book.biblio)}</span>
+${shelf}
+</div>
+</li>`;
+}
+
 function searchHref({ query, library, page }) {
   const params = new URLSearchParams();
   if (query) {
@@ -193,16 +222,7 @@ export function createPagesController(database) {
           limit: RESULTS_PER_PAGE
         });
 
-        const items = rows
-          .map(
-            (book) =>
-              `<li><strong><a href="/livre/${escapeHtml(book.id)}">${escapeHtml(book.title)}</a></strong>` +
-              `${book.authors ? ` — ${escapeHtml(book.authors)}` : ""}` +
-              `${book.publishedDate ? ` (${escapeHtml(book.publishedDate)})` : ""}` +
-              `<br>Bibliothèque : ${escapeHtml(book.biblio)}` +
-              `${book.Localisation ? `<br>Cote : ${escapeHtml(book.Localisation)}` : ""}</li>`
-          )
-          .join("\n");
+        const items = rows.map(resultCard).join("\n");
 
         const lastPage = Math.ceil(total / RESULTS_PER_PAGE);
         const beyondLastPage = total > 0 && page > lastPage;
@@ -214,17 +234,18 @@ export function createPagesController(database) {
             : `<p>${total === 1 ? "1 livre trouvé" : `${escapeHtml(total)} livres trouvés`}</p>` +
               `<ul>\n${items}\n</ul>`;
 
-        const pagination = [];
-        if (total > 0 && !beyondLastPage && page > 1) {
-          pagination.push(
-            `<a href="${escapeHtml(searchHref({ query, library, page: page - 1 }))}">Précédent</a>`
-          );
-        }
-        if (page * RESULTS_PER_PAGE < total) {
-          pagination.push(
-            `<a href="${escapeHtml(searchHref({ query, library, page: page + 1 }))}">Suivant</a>`
-          );
-        }
+        const previous =
+          total > 0 && !beyondLastPage && page > 1
+            ? `<a href="${escapeHtml(searchHref({ query, library, page: page - 1 }))}">Précédent</a>`
+            : `<span class="disabled">Précédent</span>`;
+        const next =
+          total > 0 && !beyondLastPage && page * RESULTS_PER_PAGE < total
+            ? `<a href="${escapeHtml(searchHref({ query, library, page: page + 1 }))}">Suivant</a>`
+            : `<span class="disabled">Suivant</span>`;
+        const pagination =
+          total > 0 && !beyondLastPage
+            ? `<nav class="pagination" aria-label="Pagination">${previous}<span>Page ${page} sur ${lastPage}</span>${next}</nav>`
+            : "";
 
         sendHtml(
           response,
@@ -232,7 +253,7 @@ export function createPagesController(database) {
           layout(
             "Recherche — Ravenbooks",
             `${searchForm({ query, library, libraries })}\n${summary}` +
-              `${pagination.length ? `\n<nav>${pagination.join("")}</nav>` : ""}`,
+              `${pagination ? `\n${pagination}` : ""}`,
             { searchValue: query }
           )
         );
