@@ -81,6 +81,23 @@ UD rows use values like `UD-Balballa`, and about 270 of the roughly 420 UD books
 6. Column naming is inconsistent between tables.
 7. Existing password hashes use the `$2y$` bcrypt prefix (from PHP). The login code must be tested against them before replacing the old system.
 
+### 3.5 Real data vs seed
+
+`db/seed.sql` mirrors the real table structure but holds only invented data: 50 books (25 `Institut_Francais`, 25 `UD`) and 2 fake users; `Books_IF`, `likes`, `wishlist`, `comments`, and `contact_messages` are empty. The real catalogue has about 13,500 books.
+
+Real-data facts (measured from the dump, approximate) that the seed now approximates:
+
+- `language` holds ISO codes (`fr` 6,381; `en` 835; `de` 50; `es` 36; `ar` 12) and is `NULL` for about 6,176 books (46%). The seed previously used "Français"/"Anglais" and never `NULL`; it now uses ISO codes with some `NULL`s.
+- `isbn` is missing, empty, or `0` for about 3,260 books (24%); `cover_url` is empty for about 9,250 (68%).
+- Real shelf codes include: `Adulte - 001 MOZ`, `Adolescent - 001.015 NES`, `Adulte - 070.570 6 GUI`, `Jeunesse - A ABI` (most common, about 5,700), `Jeunesse - BD ADE 2`, `Fonds Anglais - E A BEA`, `Fonds local - FL D 307.7 CHI`, `BD Adulte - BD ABD`, `Adolescent - Périodique`, `Bibliothèque de l'apprenant - C PAT`, `UD-Balballa` (no ` - ` separator, 157 UD books), and `NULL` (267 UD books).
+- There are at least 15 sections (also `Première Lecture`, `Fonds arabe`, `Tous publics`, `Young Adult`, `BD Jeunesse/ADO`, `BD Adulte`). Do not hard-code a section list: the section is the text before ` - `.
+
+Seed and data hazards:
+
+- `seed.sql` is not re-runnable: a second import duplicates the books, then fails on the unique username. Tests must start from an empty database.
+- `Books.added_at` has `ON UPDATE current_timestamp()`: any `UPDATE` on a `Books` row silently overwrites it. Do not `UPDATE` `Books` rows in code or tests; fixing this needs approval.
+- Real password hashes start with `$2y$10$` (from PHP); the seed users use `$2b$12$`. Noted for Loop 4; do not change now.
+
 ## 4. Functional requirements
 
 | ID | Requirement |
