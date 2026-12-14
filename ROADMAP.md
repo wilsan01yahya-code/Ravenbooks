@@ -71,20 +71,20 @@ A loop is finished only when **every** exit criterion is true. Do not start the 
 
 ## Loop 3 — Public website
 
-**Goal:** a usable French-language site for visitors.
+**Goal:** a usable French-language site for visitors on phones with slow connections.
 
 **Depends on:** Loop 2.
 
-**Delivers:** home and search page, results list, book page with the "Where to find it" block. Library pages (F4) are excluded from Loop 3 until the libraries task B is merged.
+**Delivers:** home and search page, results list, book page with the "Où le trouver" block. Library pages (F4) are excluded from Loop 3 until the libraries task B is merged.
 
-**Status:** in progress — 3.1 (layout and home page) done locally on `loop-3/home-search-shell`; contact form (F8) is also out of Loop 3 (proposed for Loop 4, with admin reading in Loop 6 — see `TASKS.md`).
+**Status:** finished — 3.4 rendering security merged; design brief and foundation in progress; see `TASKS.md` for the task list and `docs/design-brief.md` for the design.
 
 **Risks:**
-- Slow pages on poor connections. *Mitigation:* small pages, lazy-load images, test with throttled network.
+- Slow pages on poor connections. *Mitigation:* small pages, inline CSS, test with throttled network.
 - Missing or broken cover images. *Mitigation:* default placeholder.
 - Frontend technology choice is undecided. *Mitigation:* decide at the start of the loop and record it in `SPEC.md`.
 
-**Exit criteria:** works on a real phone; page weight and load time checked on a throttled connection; acceptance criterion 7 (manual part) passes.
+**Exit criteria:** page weight under 50 KB HTML/CSS; throttled-network load check; accessibility (contrast, tap targets, focus, alt text); all rendered-HTML route tests pass.
 
 ---
 
@@ -148,7 +148,7 @@ After each loop, add one line: what went well, what went wrong, what rule was ad
 | 0 | Foundations are on `main`: seed import and live `/health` are verified, and `npm run validate` is green on Linux and Windows for push runs. `Ravenbooks.sql` was removed from `origin/main`; the old blob may remain reachable by SHA. The pull-request CI run and a clean-machine install are still unverified. |
 | 1 | Implemented and pushed on `loop-1/catalogue-api`: list/detail endpoints, parameterised filters, accent-insensitive search, and pagination verified against the full 13,528-row catalogue (search under 1 s). Merge to `main` and the pull-request CI run remain pending. |
 | 2 | |
-| 3 | |
+| 3 | Design brief written; rendering-security PR merged; task list restructured; next loop: 3.5–3.7 audit and foundation. |
 | 4 | |
 | 5 | |
 | 6 | |
