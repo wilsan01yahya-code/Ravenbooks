@@ -6,44 +6,13 @@ import {
 import { findLibraryByCode, listLibraries } from "../services/libraries.js";
 import { buildBookLocation } from "../services/location.js";
 import { escapeHtml } from "../services/escape.js";
+import { layout } from "../services/layout.js";
 
 const RESULTS_PER_PAGE = 20;
 let librariesMissingWarned = false;
 
 function sendHtml(response, status, html) {
   return response.status(status).type("html").send(html);
-}
-
-const PAGE_STYLE = `
-body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 42rem; padding: 1rem; line-height: 1.5; }
-h1 { font-size: 1.75rem; }
-form { display: flex; flex-direction: column; gap: 0.5rem; }
-input, select, button { font: inherit; padding: 0.75rem; }
-button { cursor: pointer; }
-nav a { margin-right: 1rem; }
-img { max-width: 100%; height: auto; }
-`;
-
-function layout(title, content) {
-  return `<!doctype html>
-<html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(title)}</title>
-<style>${PAGE_STYLE}</style>
-</head>
-<body>
-<header>
-<h1>Ravenbooks</h1>
-<p>Trouvez dans quelle bibliothèque à Djibouti se trouve un livre, et où le trouver sur l’étagère.</p>
-</header>
-<main>
-${content}
-</main>
-</body>
-</html>
-`;
 }
 
 function searchForm({ query, library, libraries = [] }) {
@@ -67,11 +36,15 @@ ${options}
 }
 
 function homeSearchForm(query) {
-  return `<form method="get" action="/recherche" role="search">
+  return `<section class="hero">
+<h1>Trouver un livre à Djibouti</h1>
+<p class="lead">Recherchez un titre, un auteur ou un ISBN pour savoir quelle bibliothèque a le livre et où il se trouve sur l'étagère.</p>
+<form method="get" action="/recherche" role="search">
 <label for="q">Rechercher un livre</label>
 <input id="q" name="q" type="search" value="${escapeHtml(query)}" placeholder="Titre, auteur ou ISBN" autocomplete="off">
 <button type="submit">Rechercher</button>
-</form>`;
+</form>
+</section>`;
 }
 
 function searchHref({ query, library, page }) {
@@ -168,7 +141,8 @@ export function createPagesController(database) {
         200,
         layout(
           "Ravenbooks — Catalogue des bibliothèques de Djibouti",
-          homeSearchForm(query)
+          homeSearchForm(query),
+          { searchValue: query }
         )
       );
     },
@@ -236,7 +210,7 @@ export function createPagesController(database) {
         const summary = beyondLastPage
           ? `<p>Cette page n’existe pas. <a href="${escapeHtml(searchHref({ query, library, page: 1 }))}">Aller à la première page</a></p>`
           : total === 0
-            ? `<p>Aucun livre trouvé. Vérifiez l’orthographe ou élargissez votre recherche.</p>`
+            ? `<p>Aucun livre trouvé. Vérifiez l'orthographe ou élargissez votre recherche.</p>`
             : `<p>${total === 1 ? "1 livre trouvé" : `${escapeHtml(total)} livres trouvés`}</p>` +
               `<ul>\n${items}\n</ul>`;
 
@@ -258,7 +232,8 @@ export function createPagesController(database) {
           layout(
             "Recherche — Ravenbooks",
             `${searchForm({ query, library, libraries })}\n${summary}` +
-              `${pagination.length ? `\n<nav>${pagination.join("")}</nav>` : ""}`
+              `${pagination.length ? `\n<nav>${pagination.join("")}</nav>` : ""}`,
+            { searchValue: query }
           )
         );
       } catch (_error) {
