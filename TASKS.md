@@ -16,7 +16,7 @@ Give the agent **one task at a time**. Each task is one branch and one pull requ
 
 ## Loop 2 tasks
 
-- [x] **2.A Shelf-code parser and location object (no schema).** Add `src/services/location.js` to parse shelf codes defensively (keep raw value), and include a `location` object in every book API response. Missing shelf code returns a clear "Emplacement non renseign?" label. *Done when:* parser tests cover >=10 real examples (including missing/odd values), API tests cover missing location, and `npm run validate` passes. *Status:* local on `loop-2/shelf-location`; not pushed/merged.
+- [x] **2.A Shelf-code parser and location object (no schema).** Add `src/services/location.js` to parse shelf codes defensively (keep raw value), and include a `location` object in every book API response. Missing shelf code returns a clear "Emplacement non renseigné" label. *Done when:* parser tests cover >=10 real examples (including missing/odd values), API tests cover missing location, and `npm run validate` passes. *Status:* local on `loop-2/shelf-location`; not pushed/merged.
 
 ## Loop 1 review checklist
 
