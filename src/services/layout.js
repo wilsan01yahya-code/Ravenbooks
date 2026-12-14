@@ -1,0 +1,161 @@
+﻿import { escapeHtml } from "./escape.js";
+
+export const PAGE_STYLE = `
+:root {
+  color-scheme: light dark;
+  --color-bg: #f7f4ef;
+  --color-surface: #fffdfa;
+  --color-text: #1f2937;
+  --color-muted: #5b6472;
+  --color-header-bg: #16324f;
+  --color-header-text: #f7f4ef;
+  --color-accent: #6cb4e8;
+  --color-accent-strong: #3f8fc9;
+  --color-border: #d8d2c8;
+  --color-focus: #1f7acb;
+  --color-badge-ok-bg: #dcefe3;
+  --color-badge-ok-text: #1f5f3a;
+  --color-badge-warn-bg: #f6e7c8;
+  --color-badge-warn-text: #7a5600;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --radius: 0.5rem;
+  --text-sm: 1rem;
+  --text-md: 1.125rem;
+  --text-lg: 1.5rem;
+  --text-xl: 2rem;
+  --measure: 42rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #111922;
+    --color-surface: #182331;
+    --color-text: #edf2f7;
+    --color-muted: #c3ccd8;
+    --color-header-bg: #0f2238;
+    --color-header-text: #f4f7fb;
+    --color-accent: #8bc7f2;
+    --color-accent-strong: #a9d8f7;
+    --color-border: #334558;
+    --color-focus: #8bc7f2;
+    --color-badge-ok-bg: #1f3a2d;
+    --color-badge-ok-text: #cfead9;
+    --color-badge-warn-bg: #3d3218;
+    --color-badge-warn-text: #f3dea8;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+a { color: var(--color-accent-strong); }
+a:focus-visible, input:focus-visible, select:focus-visible, button:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.site-header {
+  background: var(--color-header-bg);
+  color: var(--color-header-text);
+  padding-block: var(--space-4);
+  padding-inline: var(--space-4);
+}
+.site-header-inner, main, .site-footer-inner {
+  max-inline-size: var(--measure);
+  margin-inline: auto;
+}
+.brand {
+  display: inline-block;
+  color: var(--color-header-text);
+  text-decoration: none;
+  font-size: var(--text-lg);
+  font-weight: 700;
+  margin-block-end: var(--space-3);
+}
+.header-search { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: end; }
+.header-search label { font-size: var(--text-sm); }
+.header-search .field { display: flex; flex-direction: column; gap: var(--space-1); flex: 1 1 14rem; }
+main {
+  padding-block: var(--space-5);
+  padding-inline: var(--space-4);
+}
+h1, h2, h3 { line-height: 1.2; margin-block-start: 0; }
+h1 { font-size: var(--text-xl); margin-block-end: var(--space-3); }
+h2 { font-size: var(--text-lg); margin-block-end: var(--space-3); }
+p { margin-block: 0 var(--space-4); }
+form { display: flex; flex-direction: column; gap: var(--space-3); }
+label { font-weight: 600; }
+input, select, button {
+  font: inherit;
+  font-size: var(--text-sm);
+  min-block-size: 44px;
+  padding-block: var(--space-3);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius);
+  border: 1px solid var(--color-border);
+}
+input, select { background: var(--color-surface); color: var(--color-text); inline-size: 100%; }
+button {
+  background: var(--color-accent);
+  color: #102133;
+  border-color: var(--color-accent-strong);
+  font-weight: 700;
+  cursor: pointer;
+  inline-size: fit-content;
+}
+.hero { padding-block: var(--space-4); }
+.hero .lead { font-size: var(--text-md); color: var(--color-muted); max-inline-size: 32rem; }
+.hero form { max-inline-size: 32rem; }
+.site-footer {
+  border-block-start: 1px solid var(--color-border);
+  padding-block: var(--space-4);
+  padding-inline: var(--space-4);
+  color: var(--color-muted);
+}
+.site-footer p { margin: 0; font-size: var(--text-sm); }
+nav a { margin-inline-end: var(--space-4); }
+img { max-inline-size: 100%; block-size: auto; }
+`;
+
+export function layout(title, content, { searchValue = "" } = {}) {
+  return `<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(title)}</title>
+<style>${PAGE_STYLE}</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" href="/">Ravenbooks</a>
+    <form class="header-search" method="get" action="/recherche" role="search">
+      <div class="field">
+        <label for="site-q">Rechercher un livre</label>
+        <input id="site-q" name="q" type="search" value="${escapeHtml(searchValue)}" placeholder="Titre, auteur ou ISBN" autocomplete="off">
+      </div>
+      <button type="submit">Rechercher</button>
+    </form>
+  </div>
+</header>
+<main>
+${content}
+</main>
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <p>Les informations sur les bibliothèques sont en cours de confirmation.</p>
+  </div>
+</footer>
+</body>
+</html>
+`;
+}
