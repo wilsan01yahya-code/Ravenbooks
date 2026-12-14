@@ -1,10 +1,10 @@
 # TASKS.md — Ravenbooks
 
-Current loop: **Loop 1 — Read-only catalogue API** (see `ROADMAP.md`).
+Current loop: **Loop 3 — Public website** (see `ROADMAP.md`).
 
 Give the agent **one task at a time**. Each task is one branch and one pull request. Tick the box only after the checks pass and the pull request is merged.
 
-> Loop 1 tasks 1.1–1.5 are ticked after local verification; the pull request, merge, and PR CI remain pending (see the review checklist). Loop 0 task 0.12 still needs a pull-request run.
+> Loop 3 is current: 3.1–3.4, 3.6a and 3.6b are merged; 3.5 and 3.7 remain open. Branch protection on `main` is still unverified.
 
 ## Loop 1 tasks
 
@@ -16,18 +16,19 @@ Give the agent **one task at a time**. Each task is one branch and one pull requ
 
 ## Loop 2 tasks
 
-- [x] **2.A Shelf-code parser and location object (no schema).** Add `src/services/location.js` to parse shelf codes defensively (keep raw value), and include a `location` object in every book API response. Missing shelf code returns a clear "Emplacement non renseigné" label. *Done when:* parser tests cover >=10 real examples (including missing/odd values), API tests cover missing location, and `npm run validate` passes. *Status:* merged to `main` at `fbded7a`.
+- [x] **2.A Shelf-code parser and location object (no schema).** Add `src/services/location.js` to parse shelf codes defensively (keep raw value), and include a `location` object in every book API response. Missing shelf code returns a clear "Emplacement non renseigné" label. *Done when:* parser tests cover >=10 real examples (including missing/odd values), API tests cover missing location, and `npm run validate` passes. *Status:* merged to `main` at `fbded7a` via PR #2.
+- [x] **2.B Libraries table and API (migration + `GET /api/libraries`).** Paginated `GET /api/libraries` and `GET /api/libraries/:id`, backed by a `libraries` table linked to `Books.biblio` by foreign key (migration `001_create_libraries`). *Done when:* `npm run validate` passes and the migration runs with `npm run migrate`. *Status:* reached `main` at `630f7e6` without a PR, against the AGENTS.md rule on direct commits to main.
 
 ## Loop 3 tasks
 
 - [ ] **3.5 Route tests audit.** List what already exists from 3.2 to 3.4 (home page, search results, book page with escaper/404/security headers; see committed test files `tests/pages.test.js`, `tests/search-db.test.js`, `tests/book-db.test.js`, `tests/404-echo.test.js`, `tests/escape.test.js`, `tests/escaper-only.test.js`, `tests/security-headers.test.js`). Add only the rendered-HTML route tests that are missing: home page and search results and book page each with success and error cases through the real router, asserting status, content type, key French text, and escaped output in the HTML. *Done when:* every Loop 3 page route has a rendered-HTML test, and `npm run validate` passes.
-- [x] **3.6a design foundation.** Tokens (CSS variables for colour and spacing), shared layout with inline `<style>`, header with site name and search box, footer with confirmation note. *Done when:* `docs/design-brief.md` is written, layout and components are scaffolding in `src/`, and `npm run validate` passes. *Status:* local on `loop-3/design-foundation`; not pushed/merged.
+- [x] **3.6a design foundation.** Tokens (CSS variables for colour and spacing), shared layout with inline `<style>`, header with site name and search box, footer with confirmation note. *Done when:* `docs/design-brief.md` is written, layout and components are scaffolding in `src/`, and `npm run validate` passes. *Status:* merged via PR #8 (71e3f1b); PR CI green on Linux and Windows.
   - Evidence (2026-12-14): `npm run validate` passes (118 passed, 24 skipped); DB tests on ravenbooks_test pass (142 passed, 0 failed, 0 skipped). Page weights: `/` 5105 bytes, 404 4725 bytes, error 4641 bytes.
   - Done-when mapping: inline shared layout, tokens, header, footer, French home headline/search/explanation, light/dark modes, logical CSS → `tests/design-foundation.test.js` “home, 404 and error pages include lang fr, viewport meta and no script”, “home, 404 and error pages stay under 50 KB”, “layout CSS uses only logical properties”; home page remains lightweight with search form → `tests/pages.test.js` “returns a lightweight French home page with a search form”; book-details ISBN assertions scoped and proven → `tests/pages.test.js` “book details show the ISBN when the book has one”, “escapes a script tag in the title and shows every fallback”.
-- [x] **3.6b result cards, pagination and the book page design.** Result card (cover thumbnail or colour placeholder, title first letter, title, authors, library badge, shelf-code chip), pagination controls, empty state, book page with prominent "Où le trouver" card first then details. *Done when:* components match the design brief, no new dependency, and `npm run validate` passes. *Status:* local on `loop-3/design-pages`; not pushed/merged.
+- [x] **3.6b result cards, pagination and the book page design.** Result card (cover thumbnail or colour placeholder, title first letter, title, authors, library badge, shelf-code chip), pagination controls, empty state, book page with prominent "Où le trouver" card first then details. *Done when:* components match the design brief, no new dependency, and `npm run validate` passes. *Status:* merged via PR #9 (6395c6a); PR CI green on Linux and Windows (run 49346222573). Visual check at 375 px light/dark not done; tracked in 3.7.
   - Evidence: `npm run validate` passes (125 passed, 24 skipped); DB tests on ravenbooks_test pass (149 passed, 0 failed, 0 skipped). Page weights: `/` 7659 bytes, 404 7279 bytes, error 7195 bytes, 20-card results 15642 bytes.
   - Done-when mapping: result-card list styling and 20-card budget → `tests/design-pages.test.js` “a results page of 20 cards stays under 50 KB”; cover thumbnail placeholder for missing/rejected URLs → “a book without a cover shows the placeholder”; shelf-code chip and muted fallback → “result cards show a shelf chip and the muted fallback”; current page, disabled states and links → “pagination shows the current page and disabled states”; book-page order → “the Où le trouver card comes before the details in the HTML”; confirmed/unconfirmed badges → “confirmed and unconfirmed library badges use different classes”; logical CSS → “CSS has no physical margin or padding properties”; existing results pagination/book cover assertions preserved → `tests/pages.test.js` “links to the next page, then back to the previous page”, “shows a complete book with a confirmed Où le trouver block”.
-- [ ] **3.7 accessibility and performance pass.** Page weight under 50 KB HTML/CSS (uncompressed), throttled-network load check, contrast check, `html lang="fr"` on every page, visible focus outlines, 44 px minimum tap targets, 16 px minimum text, alt text on covers. *Done when:* real measurements are recorded and `npm run validate` passes. Tick nothing until 3.6a and 3.6b are done.
+- [ ] **3.7 accessibility and performance pass.** Page weight under 50 KB HTML/CSS (uncompressed), throttled-network load check, contrast check, `html lang="fr"` on every page, visible focus outlines, 44 px minimum tap targets, 16 px minimum text, alt text on covers. *Done when:* real measurements are recorded using real data (`ravenbooks_test` or the full dump), not a stubbed DB; a 375 px light/dark visual check is completed; and `npm run validate` passes.
 
 Deferred out of Loop 3:
 
@@ -41,7 +42,7 @@ Deferred out of Loop 3:
 - [x] Tests cover empty results, bad input, accents, injection, and full-catalogue timing.
 - [x] Independent review completed; the offset-overflow finding was fixed and re-checked.
 - [x] `npm run validate` passes.
-- [ ] Merge to `main` via pull request and confirm the PR CI run (branch pushed; push CI is green on `main`).
+- [x] Merge to `main` via pull request and confirm the PR CI run: merged via PR #1; PR CI green on Linux and Windows (run 49243775013).
 
 ## Loop 0 tasks
 
@@ -56,11 +57,15 @@ Deferred out of Loop 3:
 - [x] **0.9 README.** How to install, configure `.env`, import the seed, run the app, run the tests. *Done when:* someone else can follow it from a clean machine.
 - [x] **0.10 Single validation gate.** Add `npm run validate` that runs lint, tests, the build (if any), and a cross-platform Node script that fails if Git tracks `.env`, any `.sql` file except `db/seed.sql`, `*.log`, or `node_modules/`. *Done when:* it passes on the clean repo and a test proves it fails when a dummy `.env` is tracked.
 - [x] **0.11 Update `AGENTS.md`.** Check that the "Checks" section matches the real `npm run validate` behaviour. *Done when:* the commands in the file match `package.json`.
-- [ ] **0.12 Add CI.** A GitHub Actions workflow that runs `npm run validate` on every pull request and push to `main`, on both Linux and Windows, with minimal job permissions. *Done when:* a pull request shows green checks. *Status:* green on push to `main` on Linux and Windows (run 49241461292); the pull-request run is still to verify.
+- [x] **0.12 Add CI.** A GitHub Actions workflow that runs `npm run validate` on every pull request and push to `main`, on both Linux and Windows, with minimal job permissions. *Done when:* a pull request shows green checks. *Status:* green on push (run 49241461292) and on pull_request (run 49346222573), Linux and Windows.
 
 ## Completion rule
 
 Tick a task only after its "Done when" condition and `npm run validate` pass. Settings outside the code (GitHub rules, hosting, changes to a real database) stay unticked until verified on the live system.
+
+## Open items
+
+- [ ] Branch protection on main (require PR and both validate checks). GitHub setting; tick only after verified in GitHub settings.
 
 ## Loop 0 review checklist (still open)
 
@@ -69,7 +74,3 @@ Tick a task only after its "Done when" condition and `npm run validate` pass. Se
 - [ ] `git log` contains no secrets and no database dump.
 - [ ] Retrospective line added to `ROADMAP.md`.
 - [ ] `CHANGELOG.md` updated.
-
-## Next loop preview (do not start yet)
-
-Loop 2: a `libraries` table, `GET /api/libraries`, and library plus parsed shelf-code details in book responses.
