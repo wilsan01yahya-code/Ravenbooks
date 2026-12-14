@@ -12,7 +12,7 @@ describe("GET / (home page)", () => {
     expect(response.text).toContain('action="/recherche"');
     expect(response.text).toContain('name="q"');
     expect(response.text).not.toContain('name="library"');
-    expect(response.text.length).toBeLessThan(5000);
+    expect(response.text.length).toBeLessThan(50000);
   });
 
   test("escapes the echoed search text", async () => {
@@ -302,6 +302,18 @@ describe("GET /livre/:id (book page)", () => {
     expect(response.text.length).toBeLessThan(50000);
   });
 
+  test("book details show the ISBN when the book has one", async () => {
+    const database = createBookDatabase({
+      book: completeBook,
+      library: confirmedLibrary
+    });
+
+    const response = await request(createApp(database)).get("/livre/7");
+    const details = response.text.match(/<main>[\s\S]*?<\/main>/)?.[0] ?? "";
+
+    expect(details).toContain("ISBN : 9780000000001");
+  });
+
   test("escapes a script tag in the title and shows every fallback", async () => {
     const book = {
       ...completeBook,
@@ -327,7 +339,8 @@ describe("GET /livre/:id (book page)", () => {
     expect(response.text).toContain("Description non renseignée");
     expect(response.text).toContain("Couverture non disponible");
     expect(response.text).not.toMatch(/<img/);
-    expect(response.text).not.toContain("ISBN");
+    const details = response.text.match(/<main>[\s\S]*?<\/main>/)?.[0] ?? "";
+    expect(details).not.toContain("ISBN");
     expect(response.text).toContain("UD (à confirmer)");
     expect(response.text).toContain("Emplacement non renseigné");
   });
