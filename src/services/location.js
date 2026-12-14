@@ -47,9 +47,16 @@ export function parseShelfLocation(rawShelfLocation) {
 
   if (tokens.length >= 2) {
     const last = tokens[tokens.length - 1];
-    if (/^[\p{L}.]{2,10}$/u.test(last)) {
+    const previous = tokens[tokens.length - 2];
+    const isAuthorCode = (value) => /^[\p{L}.]{2,10}$/u.test(value);
+
+    if (isAuthorCode(last)) {
       authorCode = last;
       classification = tokens.slice(0, -1).join(" ");
+    } else if (/^\d{1,3}$/.test(last) && isAuthorCode(previous)) {
+      // Real-data case: trailing volume number (e.g. "BD ADE 2").
+      authorCode = previous;
+      classification = [...tokens.slice(0, -2), last].join(" ");
     }
   }
 

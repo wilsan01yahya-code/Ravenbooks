@@ -3,104 +3,116 @@ import {
   parseShelfLocation
 } from "../src/services/location.js";
 
+// Real shelf-code shapes observed in Ravenbooks.sql (measured). Keep raw string.
 describe("parseShelfLocation", () => {
   test.each([
     {
-      name: "standard IF shelf code",
-      raw: "Adulte - 936.402 CES",
+      name: "number + author code",
+      raw: "Adulte - 001 MOZ",
       expected: {
-        raw: "Adulte - 936.402 CES",
+        raw: "Adulte - 001 MOZ",
         section: "Adulte",
-        classification: "936.402",
-        authorCode: "CES",
-        recorded: true
-      }
-    },
-    {
-      name: "adolescent shelf code",
-      raw: "Adolescent - 936.402 CES",
-      expected: {
-        raw: "Adolescent - 936.402 CES",
-        section: "Adolescent",
-        classification: "936.402",
-        authorCode: "CES",
+        classification: "001",
+        authorCode: "MOZ",
         recorded: true
       }
     },
     {
       name: "decimal classification",
-      raw: "Adulte - 937.03 CES",
+      raw: "Adolescent - 001.015 NES",
       expected: {
-        raw: "Adulte - 937.03 CES",
+        raw: "Adolescent - 001.015 NES",
+        section: "Adolescent",
+        classification: "001.015",
+        authorCode: "NES",
+        recorded: true
+      }
+    },
+    {
+      name: "space inside the number",
+      raw: "Adulte - 070.570 6 GUI",
+      expected: {
+        raw: "Adulte - 070.570 6 GUI",
         section: "Adulte",
-        classification: "937.03",
-        authorCode: "CES",
+        classification: "070.570 6",
+        authorCode: "GUI",
         recorded: true
       }
     },
     {
-      name: "scolaire code with dot in classification",
-      raw: "Scolaire - 842.4 MOL",
+      name: "letter + author code (common jeunesse shape)",
+      raw: "Jeunesse - A ABI",
       expected: {
-        raw: "Scolaire - 842.4 MOL",
-        section: "Scolaire",
-        classification: "842.4",
-        authorCode: "MOL",
-        recorded: true
-      }
-    },
-    {
-      name: "fonds local code",
-      raw: "Fonds local - FL 967.71 DJI",
-      expected: {
-        raw: "Fonds local - FL 967.71 DJI",
-        section: "Fonds local",
-        classification: "FL 967.71",
-        authorCode: "DJI",
-        recorded: true
-      }
-    },
-    {
-      name: "jeunesse periodical without author code shape",
-      raw: "Jeunesse - Périodique",
-      expected: {
-        raw: "Jeunesse - Périodique",
+        raw: "Jeunesse - A ABI",
         section: "Jeunesse",
+        classification: "A",
+        authorCode: "ABI",
+        recorded: true
+      }
+    },
+    {
+      name: "trailing volume number",
+      raw: "Jeunesse - BD ADE 2",
+      expected: {
+        raw: "Jeunesse - BD ADE 2",
+        section: "Jeunesse",
+        classification: "BD 2",
+        authorCode: "ADE",
+        recorded: true
+      }
+    },
+    {
+      name: "extra letter in classification",
+      raw: "Fonds Anglais - E A BEA",
+      expected: {
+        raw: "Fonds Anglais - E A BEA",
+        section: "Fonds Anglais",
+        classification: "E A",
+        authorCode: "BEA",
+        recorded: true
+      }
+    },
+    {
+      name: "fonds local with spaced classification",
+      raw: "Fonds local - FL D 307.7 CHI",
+      expected: {
+        raw: "Fonds local - FL D 307.7 CHI",
+        section: "Fonds local",
+        classification: "FL D 307.7",
+        authorCode: "CHI",
+        recorded: true
+      }
+    },
+    {
+      name: "BD adulte code",
+      raw: "BD Adulte - BD ABD",
+      expected: {
+        raw: "BD Adulte - BD ABD",
+        section: "BD Adulte",
+        classification: "BD",
+        authorCode: "ABD",
+        recorded: true
+      }
+    },
+    {
+      name: "no author code (periodical)",
+      raw: "Adolescent - Périodique",
+      expected: {
+        raw: "Adolescent - Périodique",
+        section: "Adolescent",
         classification: "Périodique",
         authorCode: null,
         recorded: true
       }
     },
     {
-      name: "premiere lecture code",
-      raw: "Première Lecture - PL GUI",
+      name: "apostrophe in section name",
+      raw: "Bibliothèque de l'apprenant - C PAT",
       expected: {
-        raw: "Première Lecture - PL GUI",
-        section: "Première Lecture",
-        classification: "PL",
-        authorCode: "GUI",
-        recorded: true
-      }
-    },
-    {
-      name: "comic shelf code",
-      raw: "Adolescent - BD AVE",
-      expected: {
-        raw: "Adolescent - BD AVE",
-        section: "Adolescent",
-        classification: "BD",
-        authorCode: "AVE",
-        recorded: true
-      }
-    },
-    {
-      name: "long learner-library section name",
-      raw: "Bibliothèque de l'apprenant - E US 423 COL",
-      expected: {
-        raw: "Bibliothèque de l'apprenant - E US 423 COL",
+        raw: "Bibliothèque de l'apprenant - C PAT",
         section: "Bibliothèque de l'apprenant",
-        classification: "E US 423",
-        authorCode: "COL",
+        classification: "C",
+        authorCode: "PAT",
         recorded: true
       }
     },
@@ -147,16 +159,16 @@ describe("buildBookLocation", () => {
     expect(
       buildBookLocation({
         library: "Institut_Francais",
-        shelfLocation: "Adulte - 936.402 CES"
+        shelfLocation: "Adulte - 001 MOZ"
       })
     ).toEqual({
       library: "Institut_Francais",
-      shelfCode: "Adulte - 936.402 CES",
+      shelfCode: "Adulte - 001 MOZ",
       section: "Adulte",
-      classification: "936.402",
-      authorCode: "CES",
+      classification: "001",
+      authorCode: "MOZ",
       recorded: true,
-      label: "Adulte - 936.402 CES"
+      label: "Adulte - 001 MOZ"
     });
   });
 
