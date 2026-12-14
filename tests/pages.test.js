@@ -8,7 +8,7 @@ describe("GET / (home page)", () => {
     expect(response.status).toBe(200);
     expect(response.headers["content-type"]).toContain("text/html");
     expect(response.text).toContain('<html lang="fr">');
-    expect(response.text).toContain("<title>Ravenbooks");
+    expect(response.text).toContain("Ravenbooks</title>");
     expect(response.text).toContain('action="/recherche"');
     expect(response.text).toContain('name="q"');
     expect(response.text.length).toBeLessThan(5000);
@@ -22,5 +22,129 @@ describe("GET / (home page)", () => {
     expect(response.status).toBe(200);
     expect(response.text).not.toContain("<script>alert(1)</script>");
     expect(response.text).toContain("&lt;script&gt;");
+  });
+});
+
+const bookRow = {
+  id: 7,
+  title: "<script>alert(1)</script> Gaules",
+  authors: "César Jules",
+  publisher: "Editions Exemple",
+  publishedDate: 2020,
+  description: null,
+  pageCount: null,
+  categories: "Histoire",
+  language: "fr",
+  isbn: null,
+  biblio: "Institut_Francais",
+  Localisation: "Adulte - 001 MOZ",
+  cover_url: null,
+  added_at: "2024-01-01T00:00:00.000Z",
+  views: 0,
+  likes: 0
+};
+
+const libraryRows = [
+  { id: 1, code: "Institut_Francais", name: "Institut Français (à confirmer)" },
+  { id: 2, code: "UD", name: "UD (à confirmer)" }
+];
+
+function createSearchDatabase({ total = 0, rows = [] } = {}) {
+  const calls = [];
+
+  return {
+    calls,
+    query: async (sql, params) => {
+      calls.push({ sql, params });
+
+      if (sql.includes("FROM libraries") && sql.includes("COUNT(*)")) {
+        return [[{ total: libraryRows.length }]];
+      }
+      if (sql.includes("FROM libraries")) {
+        return [libraryRows];
+      }
+      if (sql.includes("COUNT(*)")) {
+        return [[{ total }]];
+      }
+      return [rows];
+    }
+  };
+}
+
+describe("GET /recherche (search results)", () => {
+  test("shows the matching book with escaped text", async () => {
+    const database = createSearchDatabase({ total: 1, rows: [bookRow] });
+
+    const response = await request(createApp(database)).get(
+      "/recherche?q=Gaules"
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.text).toContain("1 livre trouvé");
+    expect(response.text).toContain(
+      "&lt;script&gt;alert(1)&lt;/script&gt; Gaules"
+    );
+    expect(response.text).not.toContain("<script>alert(1)</script>");
+    expect(response.text).toContain("César Jules");
+    expect(response.text).toContain("Adulte - 001 MOZ");
+    expect(response.text).toContain('value="Gaules"');
+  });
+
+  test("shows a clear empty state when nothing matches", async () => {
+    const database = createSearchDatabase({ total: 0, rows: [] });
+
+    const response = await request(createApp(database)).get(
+      "/recherche?q=introuvable"
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.text).toContain("Aucun livre trouvé");
+  });
+
+  test("filters by library and marks the selected option", async () => {
+    const database = createSearchDatabase({ total: 0, rows: [] });
+
+    const response = await request(createApp(database)).get(
+      "/recherche?library=UD"
+    );
+
+    expect(response.status).toBe(200);
+    const bookCall = database.calls.find((call) =>
+      call.sql.includes("FROM Books")
+    );
+    expect(bookCall.sql).toContain("biblio = ?");
+    expect(bookCall.params).toContain("UD");
+    expect(response.text).toContain('<option value="UD" selected>');
+  });
+
+  test("links to the next page, then back to the previous page", async () => {
+    const firstPage = createSearchDatabase({ total: 25, rows: [bookRow] });
+    const firstResponse = await request(createApp(firstPage)).get(
+      "/recherche?q=Gaules"
+    );
+
+    expect(firstResponse.text).toContain("25 livres trouvés");
+    expect(firstResponse.text).toContain("/recherche?q=Gaules&amp;page=2");
+    expect(firstResponse.text).toContain("Suivant");
+
+    const secondPage = createSearchDatabase({ total: 25, rows: [bookRow] });
+    const secondResponse = await request(createApp(secondPage)).get(
+      "/recherche?q=Gaules&page=2"
+    );
+
+    expect(secondResponse.text).toContain("/recherche?q=Gaules&amp;page=1");
+    expect(secondResponse.text).toContain("Précédent");
+    expect(secondResponse.text).not.toContain("Suivant");
+  });
+
+  test("returns 400 for an invalid page", async () => {
+    const database = createSearchDatabase();
+
+    const response = await request(createApp(database)).get(
+      "/recherche?page=abc"
+    );
+
+    expect(response.status).toBe(400);
+    expect(response.text).toContain("Paramètre invalide : page");
   });
 });

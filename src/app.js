@@ -29,7 +29,7 @@ export function createApp(database) {
 
   app.use("/api/books", createBooksRouter(database));
   app.use("/api/libraries", createLibrariesRouter(database));
-  app.use("/", createPagesRouter());
+  app.use("/", createPagesRouter(database));
 
   return app;
 }
