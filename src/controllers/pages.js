@@ -10,15 +10,8 @@ import { escapeHtml } from "../services/escape.js";
 const RESULTS_PER_PAGE = 20;
 let librariesMissingWarned = false;
 
-const PAGE_HEADERS = {
-  "Content-Security-Policy":
-    "default-src 'none'; img-src http: https:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
-  "X-Content-Type-Options": "nosniff",
-  "Referrer-Policy": "no-referrer"
-};
-
 function sendHtml(response, status, html) {
-  return response.status(status).set(PAGE_HEADERS).type("html").send(html);
+  return response.status(status).type("html").send(html);
 }
 
 const PAGE_STYLE = `

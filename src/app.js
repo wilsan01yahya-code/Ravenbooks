@@ -4,9 +4,21 @@ import { createLibrariesRouter } from "./routes/libraries.js";
 import { createPagesRouter } from "./routes/pages.js";
 import { testDatabaseConnection } from "./db.js";
 
+const SECURITY_HEADERS = {
+  "Content-Security-Policy":
+    "default-src 'none'; img-src http: https:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+  "X-Frame-Options": "DENY",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "no-referrer"
+};
+
 export function createApp(database) {
   const app = express();
   app.disable("x-powered-by");
+  app.use((_request, response, next) => {
+    response.set(SECURITY_HEADERS);
+    next();
+  });
 
   app.get("/health", async (_request, response) => {
     try {
