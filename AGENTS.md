@@ -93,6 +93,7 @@ Stop and ask the human before you:
 - run destructive commands (`rm`, `del`, `DROP`, `TRUNCATE`, `git reset --hard`, force-push)
 - touch authentication, sessions, or password handling
 - change acceptance criteria in `SPEC.md` or phases in `ROADMAP.md`
+- If a required value is a placeholder or missing (a path, a password, a name), stop and ask; never substitute your own guess.
 
 ## Security (non-negotiable)
 
