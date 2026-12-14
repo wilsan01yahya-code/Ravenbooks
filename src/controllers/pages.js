@@ -2,6 +2,7 @@ import { buildBooksFilter, listBooks } from "../services/books.js";
 import { listLibraries } from "../services/libraries.js";
 
 const RESULTS_PER_PAGE = 20;
+let librariesMissingWarned = false;
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -129,9 +130,18 @@ export function createPagesController(database) {
             page: 1,
             limit: 100
           }));
-        } catch (_error) {
-          // Library options are optional (e.g. an unmigrated database
-          // without a libraries table); the search itself must still work.
+        } catch (error) {
+          if (error.code !== "ER_NO_SUCH_TABLE") {
+            throw error;
+          }
+          // Library options are optional on an unmigrated database
+          // without a libraries table; the search itself must still work.
+          if (!librariesMissingWarned) {
+            librariesMissingWarned = true;
+            console.warn(
+              "libraries table missing: library filter hidden; apply migration 001"
+            );
+          }
           libraries = [];
         }
         const filter = buildBooksFilter({

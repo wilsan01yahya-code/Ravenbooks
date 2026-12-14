@@ -52,7 +52,8 @@ const libraryRows = [
 function createSearchDatabase({
   total = 0,
   rows = [],
-  failLibraries = false
+  failLibraries = false,
+  libraryErrorCode = "ER_NO_SUCH_TABLE"
 } = {}) {
   const calls = [];
 
@@ -62,8 +63,8 @@ function createSearchDatabase({
       calls.push({ sql, params });
 
       if (failLibraries && sql.includes("FROM libraries")) {
-        const error = new Error("Table 'x.libraries' doesn't exist");
-        error.code = "ER_NO_SUCH_TABLE";
+        const error = new Error("libraries query failed");
+        error.code = libraryErrorCode;
         throw error;
       }
 
@@ -161,19 +162,45 @@ describe("GET /recherche (search results)", () => {
   });
 
   test("still searches when the libraries table is unavailable", async () => {
+    const originalWarn = console.warn;
+    const warnings = [];
+    console.warn = (...args) => warnings.push(args);
     const database = createSearchDatabase({
       total: 1,
       rows: [bookRow],
       failLibraries: true
     });
 
+    try {
+      const response = await request(createApp(database)).get(
+        "/recherche?q=Gaules"
+      );
+
+      expect(response.status).toBe(200);
+      expect(response.text).toContain("César Jules");
+      expect(response.text).toContain("Toutes les bibliothèques");
+      expect(warnings).toEqual([
+        ["libraries table missing: library filter hidden; apply migration 001"]
+      ]);
+    } finally {
+      console.warn = originalWarn;
+    }
+  });
+
+  test("returns 500 when the libraries query fails for another reason", async () => {
+    const database = createSearchDatabase({
+      total: 1,
+      rows: [bookRow],
+      failLibraries: true,
+      libraryErrorCode: "ER_ACCESS_DENIED_ERROR"
+    });
+
     const response = await request(createApp(database)).get(
       "/recherche?q=Gaules"
     );
 
-    expect(response.status).toBe(200);
-    expect(response.text).toContain("César Jules");
-    expect(response.text).toContain("Toutes les bibliothèques");
+    expect(response.status).toBe(500);
+    expect(response.text).toContain("Erreur interne");
   });
 
   test("returns 400 for an invalid page", async () => {
