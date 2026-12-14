@@ -143,8 +143,8 @@ After each loop, add one line: what went well, what went wrong, what rule was ad
 
 | Loop | Retrospective |
 |---|---|
-| 0 | In progress: seed schema mirrors the dump and its import plus live `/health` are verified; `Ravenbooks.sql` is still public on `origin/main` (remote purge blocked on GitHub credentials), and CI has not run. |
-| 1 | Implemented locally: list/detail endpoints, parameterised filters, accent-insensitive search, and pagination verified against the full 13,528-row catalogue (search under 1 s); merge and CI remain pending on GitHub access. |
+| 0 | Foundations are on `main`: seed import and live `/health` are verified, and `npm run validate` is green on Linux and Windows for push runs. `Ravenbooks.sql` was removed from `origin/main`; the old blob may remain reachable by SHA. The pull-request CI run and a clean-machine install are still unverified. |
+| 1 | Implemented and pushed on `loop-1/catalogue-api`: list/detail endpoints, parameterised filters, accent-insensitive search, and pagination verified against the full 13,528-row catalogue (search under 1 s). Merge to `main` and the pull-request CI run remain pending. |
 | 2 | |
 | 3 | |
 | 4 | |

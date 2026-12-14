@@ -4,7 +4,7 @@ Current loop: **Loop 1 — Read-only catalogue API** (see `ROADMAP.md`).
 
 Give the agent **one task at a time**. Each task is one branch and one pull request. Tick the box only after the checks pass and the pull request is merged.
 
-> Loop 1 tasks 1.1–1.5 are ticked after local verification; the pull request, merge, and CI remain pending (see the review checklist). Loop 0 tasks 0.1 and 0.12 also remain blocked on GitHub access.
+> Loop 1 tasks 1.1–1.5 are ticked after local verification; the pull request, merge, and PR CI remain pending (see the review checklist). Loop 0 task 0.12 still needs a pull-request run.
 
 ## Loop 1 tasks
 
@@ -21,11 +21,11 @@ Give the agent **one task at a time**. Each task is one branch and one pull requ
 - [x] Tests cover empty results, bad input, accents, injection, and full-catalogue timing.
 - [x] Independent review completed; the offset-overflow finding was fixed and re-checked.
 - [x] `npm run validate` passes.
-- [ ] Merge to `main` and CI green on the latest commit (blocked on GitHub credentials and Loop 0 CI).
+- [ ] Merge to `main` via pull request and confirm the PR CI run (branch pushed; push CI is green on `main`).
 
 ## Loop 0 tasks
 
-- [ ] **0.1 Protect secrets.** Create `.gitignore` (`node_modules/`, `.env`, `*.log`, `*.sql` except `db/seed.sql`). Confirm `Ravenbooks.sql` is not tracked. *Done when:* `git status` shows no dump or `.env`. *Blocked:* `origin/main` still tracks `Ravenbooks.sql`; purging it needs a history rewrite and force-push (blocked on GitHub credentials).
+- [x] **0.1 Protect secrets.** Create `.gitignore` (`node_modules/`, `.env`, `*.log`, `*.sql` except `db/seed.sql`). Confirm `Ravenbooks.sql` is not tracked. *Done when:* `git status` shows no dump or `.env`. *Status:* removed from `origin/main` on 2026-12-14; GitHub may retain the old blob by SHA until garbage collection or support intervention.
 - [x] **0.2 Create the Node project.** `package.json` with the current LTS in `engines`, ES modules, folders `src/` and `tests/`. *Done when:* `npm install` runs cleanly.
 - [x] **0.3 Add linting and formatting.** ESLint and Prettier with `npm run lint`. *Done when:* the command passes on an empty project.
 - [x] **0.4 Add the test runner.** Jest and Supertest with `npm test` and one trivial passing test. *Done when:* `npm test` passes.
@@ -36,7 +36,7 @@ Give the agent **one task at a time**. Each task is one branch and one pull requ
 - [x] **0.9 README.** How to install, configure `.env`, import the seed, run the app, run the tests. *Done when:* someone else can follow it from a clean machine.
 - [x] **0.10 Single validation gate.** Add `npm run validate` that runs lint, tests, the build (if any), and a cross-platform Node script that fails if Git tracks `.env`, any `.sql` file except `db/seed.sql`, `*.log`, or `node_modules/`. *Done when:* it passes on the clean repo and a test proves it fails when a dummy `.env` is tracked.
 - [x] **0.11 Update `AGENTS.md`.** Check that the "Checks" section matches the real `npm run validate` behaviour. *Done when:* the commands in the file match `package.json`.
-- [ ] **0.12 Add CI.** A GitHub Actions workflow that runs `npm run validate` on every pull request and push to `main`, on both Linux and Windows, with minimal job permissions. *Done when:* a pull request shows green checks.
+- [ ] **0.12 Add CI.** A GitHub Actions workflow that runs `npm run validate` on every pull request and push to `main`, on both Linux and Windows, with minimal job permissions. *Done when:* a pull request shows green checks. *Status:* green on push to `main` on Linux and Windows (run 49241461292); the pull-request run is still to verify.
 
 ## Completion rule
 
