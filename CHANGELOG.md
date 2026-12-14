@@ -9,3 +9,6 @@ Format: [Keep a Changelog](https://keepachangelog.com). Sections per release: Ad
 ### Added
 - Project documentation for the AI-assisted workflow: `AGENTS.md`, `SPEC.md`, `ROADMAP.md`, `TASKS.md`.
 - Added the Loop 0 Node.js foundation, health endpoint, seed data, validation gate, and Linux/Windows CI workflow.
+
+### Changed
+- `db/seed.sql` now mirrors the production dump's table structure (column names, keys, constraints, collation) while keeping 50 fictional books and two fake accounts.

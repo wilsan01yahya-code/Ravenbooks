@@ -48,13 +48,11 @@ Read only the documents the task needs. Do not read all of them at the start.
 - If a check fails, fix the cause. Never weaken, skip, or delete a check to make it pass.
 - For UI changes, verify visually (screenshot or rendered output), on a phone-sized width as well.
 
-`npm run validate` is the single gate: lint, tests, build (if any), and a check that no private file (`.env`, database dump, logs, `node_modules`) is tracked by Git.
+`npm run validate` is the single gate: lint, Prettier format check, tests, and a check that no private file (`.env`, database dump, logs, `node_modules`) is tracked by Git.
 
 ```
 npm run validate
 ```
-
-It does not exist until Loop 0 task 0.10. Until then run `git diff --check`, `npm run lint`, and `npm test` separately.
 
 A task is done only when `npm run validate` passes and its "Done when" condition in `TASKS.md` is met. Settings outside the code (GitHub rules, hosting, real databases) stay pending until verified on the live system.
 

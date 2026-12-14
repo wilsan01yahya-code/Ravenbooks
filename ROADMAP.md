@@ -143,7 +143,7 @@ After each loop, add one line: what went well, what went wrong, what rule was ad
 
 | Loop | Retrospective |
 |---|---|
-| 0 | In progress: foundations and private-file protection were completed; database seed compatibility and live CI remain to be verified. |
+| 0 | In progress: foundations are on `loop-0/foundations`; the seed schema now mirrors the dump, but `Ravenbooks.sql` is still public on `main`, and live CI plus the seed import remain unverified. |
 | 1 | |
 | 2 | |
 | 3 | |
