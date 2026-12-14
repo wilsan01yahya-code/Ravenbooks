@@ -15,8 +15,7 @@ export const STATEMENTS = {
     "CREATE TABLE IF NOT EXISTS `libraries` (`id` int(11) NOT NULL AUTO_INCREMENT, `code` varchar(200) NOT NULL, `name` varchar(255) DEFAULT NULL, `city` varchar(255) DEFAULT NULL, `address` varchar(255) DEFAULT NULL, `map_url` varchar(255) DEFAULT NULL, `opening_hours` varchar(255) DEFAULT NULL, `phone` varchar(255) DEFAULT NULL, `email` varchar(255) DEFAULT NULL, `is_confirmed` tinyint(4) NOT NULL DEFAULT 0, `created_at` timestamp NOT NULL DEFAULT current_timestamp(), PRIMARY KEY (`id`), UNIQUE KEY `uq_libraries_code` (`code`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci",
   insertPlaceholderLibraries:
     "INSERT IGNORE INTO `libraries` (`code`, `name`, `city`, `address`, `map_url`, `opening_hours`, `phone`, `email`, `is_confirmed`) VALUES ('Institut_Francais', 'Institut Français (à confirmer)', NULL, NULL, NULL, NULL, NULL, NULL, 0), ('UD', 'UD (à confirmer)', NULL, NULL, NULL, NULL, NULL, NULL, 0)",
-  createIndex:
-    "CREATE INDEX `idx_books_biblio` ON `Books` (`biblio`)",
+  createIndex: "CREATE INDEX `idx_books_biblio` ON `Books` (`biblio`)",
   addForeignKey:
     "ALTER TABLE `Books` ADD CONSTRAINT `fk_books_biblio_libraries_code` FOREIGN KEY (`biblio`) REFERENCES `libraries` (`code`) ON DELETE RESTRICT",
   createSchemaMigrationsTable:
@@ -101,9 +100,7 @@ export async function runMigration({
       }
       if (step.guardedBy === "foreign-key-exists") {
         if (
-          await exists(connection, FOREIGN_KEY_EXISTS_SQL, [
-            FOREIGN_KEY_NAME
-          ])
+          await exists(connection, FOREIGN_KEY_EXISTS_SQL, [FOREIGN_KEY_NAME])
         ) {
           continue;
         }
@@ -118,7 +115,14 @@ export async function runMigration({
   return { dryRun: false, databaseName, statements: plan, executed };
 }
 
-export function createBackup({ host, user, password, databaseName, backupDir, mysqldumpPath }) {
+export function createBackup({
+  host,
+  user,
+  password,
+  databaseName,
+  backupDir,
+  mysqldumpPath
+}) {
   return () =>
     new Promise((resolve, reject) => {
       if (!mysqldumpPath || !existsSync(mysqldumpPath)) {
@@ -146,7 +150,9 @@ export function createBackup({ host, user, password, databaseName, backupDir, my
         if (code === 0) {
           resolve(backupPath);
         } else {
-          reject(new Error(`Refused: mysqldump failed with exit code ${code}.`));
+          reject(
+            new Error(`Refused: mysqldump failed with exit code ${code}.`)
+          );
         }
       });
     });
@@ -185,7 +191,9 @@ async function main() {
   if (result.dryRun) {
     console.log(`Dry run: database "${databaseName}" — nothing executed.`);
     for (const step of result.statements) {
-      console.log(`-- ${step.id}${step.guardedBy ? ` (guarded by ${step.guardedBy})` : ""}`);
+      console.log(
+        `-- ${step.id}${step.guardedBy ? ` (guarded by ${step.guardedBy})` : ""}`
+      );
       console.log(`${step.sql};`);
     }
     console.log("Re-run with --apply to execute (backup taken first).");
@@ -200,8 +208,7 @@ async function main() {
 }
 
 const isMain =
-  process.argv[1] &&
-  import.meta.url === pathToFileURL(process.argv[1]).href;
+  process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
   main().catch((error) => {
     console.error(error.message);

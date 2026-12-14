@@ -27,7 +27,23 @@ describe("seed schema", () => {
     ["contact_messages", ["phone", "subject", "submitted_at"]],
     ["likes", ["user_id", "book_id", "created_at"]],
     ["wishlist", ["user_id", "book_id"]],
-    ["Books_IF", ["Titre", "Auteur_principal", "Annee_edition", "localisation"]]
+    [
+      "Books_IF",
+      ["Titre", "Auteur_principal", "Annee_edition", "localisation"]
+    ],
+    [
+      "libraries",
+      [
+        "code",
+        "name",
+        "city",
+        "address",
+        "map_url",
+        "opening_hours",
+        "is_confirmed",
+        "created_at"
+      ]
+    ]
   ])("%s mirrors the production dump columns", (name, columns) => {
     const definition = tableDefinition(name);
 

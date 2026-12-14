@@ -6,7 +6,10 @@ import {
   runMigration
 } from "../scripts/migrate.js";
 
-function fakeConnection({ indexExists = false, foreignKeyExists = false } = {}) {
+function fakeConnection({
+  indexExists = false,
+  foreignKeyExists = false
+} = {}) {
   const queries = [];
   return {
     queries,
