@@ -229,3 +229,152 @@ describe("GET /recherche (search results)", () => {
     expect(response.text).toContain("Paramètre invalide : page");
   });
 });
+
+function createBookDatabase({
+  book = null,
+  library = null,
+  failLibraries = false
+} = {}) {
+  return {
+    query: async (sql) => {
+      if (sql.includes("FROM libraries")) {
+        if (failLibraries) {
+          const error = new Error("Table 'x.libraries' doesn't exist");
+          error.code = "ER_NO_SUCH_TABLE";
+          throw error;
+        }
+        return [library ? [library] : []];
+      }
+      if (sql.includes("WHERE id = ?")) {
+        return [book ? [book] : []];
+      }
+      return [[]];
+    }
+  };
+}
+
+const completeBook = {
+  ...bookRow,
+  id: 7,
+  title: "La guerre des Gaules",
+  language: "fr",
+  isbn: "9780000000001",
+  cover_url: "https://example.test/cover.jpg",
+  description: "Description complète."
+};
+
+const confirmedLibrary = {
+  id: 1,
+  code: "Institut_Francais",
+  name: "Institut Français",
+  city: "Djibouti",
+  address: "Rue de test",
+  map_url: "https://example.test/map",
+  opening_hours: "8h-18h",
+  phone: "0102030405",
+  email: null,
+  is_confirmed: 1
+};
+
+describe("GET /livre/:id (book page)", () => {
+  test("shows a complete book with a confirmed Où le trouver block", async () => {
+    const database = createBookDatabase({
+      book: completeBook,
+      library: confirmedLibrary
+    });
+
+    const response = await request(createApp(database)).get("/livre/7");
+
+    expect(response.status).toBe(200);
+    expect(response.text).toContain("La guerre des Gaules");
+    expect(response.text).toContain("Où le trouver");
+    expect(response.text).toContain("Institut Français");
+    expect(response.text).toContain("Rue de test");
+    expect(response.text).toContain("Section : Adulte");
+    expect(response.text).toContain("Adulte - 001 MOZ");
+    expect(response.text).toContain('href="https://example.test/map"');
+    expect(response.text).toContain('<img loading="lazy"');
+    expect(response.text).toContain('referrerpolicy="no-referrer"');
+    expect(response.text).toContain('alt="Couverture de La guerre des Gaules"');
+    expect(response.text).toContain("Français");
+    expect(response.text).toContain("9780000000001");
+    expect(response.text).toContain("Retour à la recherche");
+    expect(response.text.length).toBeLessThan(50000);
+  });
+
+  test("escapes a script tag in the title and shows every fallback", async () => {
+    const book = {
+      ...completeBook,
+      title: "<script>alert(1)</script>",
+      authors: null,
+      publisher: null,
+      publishedDate: null,
+      description: "",
+      language: null,
+      isbn: "0",
+      cover_url: "javascript:alert(1)",
+      biblio: "UD",
+      Localisation: null
+    };
+    const database = createBookDatabase({ book, library: null });
+
+    const response = await request(createApp(database)).get("/livre/7");
+
+    expect(response.status).toBe(200);
+    expect(response.text).not.toContain("<script>alert(1)</script>");
+    expect(response.text).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
+    expect(response.text).toContain("Langue non renseignée");
+    expect(response.text).toContain("Description non renseignée");
+    expect(response.text).toContain("Couverture non disponible");
+    expect(response.text).not.toMatch(/<img/);
+    expect(response.text).not.toContain("ISBN");
+    expect(response.text).toContain("UD (à confirmer)");
+    expect(response.text).toContain("Emplacement non renseigné");
+  });
+
+  test("hides unconfirmed library details and map link", async () => {
+    const library = {
+      ...confirmedLibrary,
+      is_confirmed: 0,
+      name: "Institut Français (à confirmer)"
+    };
+    const database = createBookDatabase({ book: completeBook, library });
+
+    const response = await request(createApp(database)).get("/livre/7");
+
+    expect(response.status).toBe(200);
+    expect(response.text).not.toContain("Rue de test");
+    expect(response.text).not.toContain("example.test/map");
+    expect(response.text).toContain("à confirmer");
+  });
+
+  test("falls back to the biblio code when the libraries table is missing", async () => {
+    const database = createBookDatabase({
+      book: completeBook,
+      failLibraries: true
+    });
+
+    const response = await request(createApp(database)).get("/livre/7");
+
+    expect(response.status).toBe(200);
+    expect(response.text).toContain("Institut_Francais (à confirmer)");
+  });
+
+  test.each(["0", "abc"])("returns 400 for invalid id %s", async (id) => {
+    const database = createBookDatabase({ book: completeBook });
+
+    const response = await request(createApp(database)).get(`/livre/${id}`);
+
+    expect(response.status).toBe(400);
+    expect(response.text).toContain("Paramètre invalide : id");
+  });
+
+  test("returns 404 for an unknown id", async () => {
+    const database = createBookDatabase({ book: null });
+
+    const response = await request(createApp(database)).get("/livre/999999");
+
+    expect(response.status).toBe(404);
+    expect(response.text).toContain("Livre introuvable");
+  });
+});
