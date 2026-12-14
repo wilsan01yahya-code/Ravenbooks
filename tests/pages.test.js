@@ -369,6 +369,28 @@ describe("GET /livre/:id (book page)", () => {
     expect(response.text).toContain("Paramètre invalide : id");
   });
 
+  test("sets security headers on page and error responses", async () => {
+    const home = await request(createApp({})).get("/");
+    const invalid = await request(createApp({})).get("/recherche?page=abc");
+    const missing = await request(
+      createApp(createBookDatabase({ book: null }))
+    ).get("/livre/999999");
+
+    for (const response of [home, invalid, missing]) {
+      expect(response.headers["content-security-policy"]).toContain(
+        "default-src 'none'"
+      );
+      expect(response.headers["content-security-policy"]).toContain(
+        "img-src http: https:"
+      );
+      expect(response.headers["content-security-policy"]).toContain(
+        "form-action 'self'"
+      );
+      expect(response.headers["x-content-type-options"]).toBe("nosniff");
+      expect(response.headers["referrer-policy"]).toBe("no-referrer");
+    }
+  });
+
   test("returns 404 for an unknown id", async () => {
     const database = createBookDatabase({ book: null });
 

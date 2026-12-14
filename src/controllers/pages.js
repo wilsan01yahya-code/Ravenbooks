@@ -5,17 +5,20 @@ import {
 } from "../services/books.js";
 import { findLibraryByCode, listLibraries } from "../services/libraries.js";
 import { buildBookLocation } from "../services/location.js";
+import { escapeHtml } from "../services/escape.js";
 
 const RESULTS_PER_PAGE = 20;
 let librariesMissingWarned = false;
 
-function escapeHtml(value) {
-  return String(value ?? "")
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
+const PAGE_HEADERS = {
+  "Content-Security-Policy":
+    "default-src 'none'; img-src http: https:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "no-referrer"
+};
+
+function sendHtml(response, status, html) {
+  return response.status(status).set(PAGE_HEADERS).type("html").send(html);
 }
 
 const PAGE_STYLE = `
@@ -91,10 +94,11 @@ function searchHref({ query, library, page }) {
 }
 
 function sendErrorPage(response, status, message) {
-  response
-    .status(status)
-    .type("html")
-    .send(layout("Erreur — Ravenbooks", `<p>${escapeHtml(message)}</p>`));
+  sendHtml(
+    response,
+    status,
+    layout("Erreur — Ravenbooks", `<p>${escapeHtml(message)}</p>`)
+  );
 }
 
 function readPage(value) {
@@ -166,15 +170,14 @@ export function createPagesController(database) {
   return {
     home(request, response) {
       const query = request.query.q ?? "";
-      response
-        .status(200)
-        .type("html")
-        .send(
-          layout(
-            "Ravenbooks — Catalogue des bibliothèques de Djibouti",
-            homeSearchForm(query)
-          )
-        );
+      sendHtml(
+        response,
+        200,
+        layout(
+          "Ravenbooks — Catalogue des bibliothèques de Djibouti",
+          homeSearchForm(query)
+        )
+      );
     },
 
     async search(request, response) {
@@ -256,16 +259,15 @@ export function createPagesController(database) {
           );
         }
 
-        response
-          .status(200)
-          .type("html")
-          .send(
-            layout(
-              "Recherche — Ravenbooks",
-              `${searchForm({ query, library, libraries })}\n${summary}` +
-                `${pagination.length ? `\n<nav>${pagination.join("")}</nav>` : ""}`
-            )
-          );
+        sendHtml(
+          response,
+          200,
+          layout(
+            "Recherche — Ravenbooks",
+            `${searchForm({ query, library, libraries })}\n${summary}` +
+              `${pagination.length ? `\n<nav>${pagination.join("")}</nav>` : ""}`
+          )
+        );
       } catch (_error) {
         sendErrorPage(response, 500, "Erreur interne");
       }
@@ -331,10 +333,7 @@ export function createPagesController(database) {
           `<p>${escapeHtml(book.description?.trim() ? book.description : "Description non renseignée")}</p>` +
           `<section><h3>Où le trouver</h3>${whereLines}</section>`;
 
-        response
-          .status(200)
-          .type("html")
-          .send(layout(`${book.title} — Ravenbooks`, content));
+        sendHtml(response, 200, layout(`${book.title} — Ravenbooks`, content));
       } catch (_error) {
         sendErrorPage(response, 500, "Erreur interne");
       }
