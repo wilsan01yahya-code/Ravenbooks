@@ -5,6 +5,9 @@ import { createPagesRouter } from "./routes/pages.js";
 import { testDatabaseConnection } from "./db.js";
 
 const SECURITY_HEADERS = {
+  // CSP decisions: default-src 'none' (stricter than 'self'; pages load
+  // nothing from the site) and img-src http: https: (4,167 of 4,271 real
+  // cover URLs are http://books.google.com).
   "Content-Security-Policy":
     "default-src 'none'; img-src http: https:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
   "X-Frame-Options": "DENY",
