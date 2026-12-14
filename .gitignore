@@ -5,3 +5,4 @@ node_modules/
 *.log
 *.sql
 !db/seed.sql
+!db/migrations/*.sql
