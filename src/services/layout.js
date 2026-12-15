@@ -30,7 +30,7 @@ export const PAGE_STYLE = `
   --text-md: 1.125rem;
   --text-lg: 1.5rem;
   --text-xl: 2rem;
-  --measure: 42rem;
+  --measure: 60rem;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -69,12 +69,19 @@ a:focus-visible, input:focus-visible, select:focus-visible, button:focus-visible
 .site-header {
   background: var(--color-header-bg);
   color: var(--color-header-text);
-  padding-block: var(--space-4);
-  padding-inline: var(--space-4);
+  padding-block: var(--space-3);
 }
-.site-header-inner, main, .site-footer-inner {
+.container {
   max-inline-size: var(--measure);
   margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 2rem);
+  inline-size: 100%;
+}
+.site-header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
 }
 .brand {
   display: inline-block;
@@ -82,14 +89,33 @@ a:focus-visible, input:focus-visible, select:focus-visible, button:focus-visible
   text-decoration: none;
   font-size: var(--text-lg);
   font-weight: 700;
-  margin-block-end: var(--space-3);
+  flex: 0 0 auto;
 }
-.header-search { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: end; }
-.header-search label { font-size: var(--text-sm); }
-.header-search .field { display: flex; flex-direction: column; gap: var(--space-1); flex: 1 1 14rem; }
+.header-search {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: var(--space-2);
+  align-items: center;
+  flex: 1 1 100%;
+  min-inline-size: 0;
+}
+.header-search .field { display: flex; flex: 1 1 12rem; min-inline-size: 0; }
+.header-search input { flex: 1 1 12rem; min-inline-size: 0; block-size: 2.75rem; }
+.header-search button { flex: 0 0 auto; block-size: 2.75rem; }
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 main {
   padding-block: var(--space-5);
-  padding-inline: var(--space-4);
 }
 h1, h2, h3 { line-height: 1.2; margin-block-start: 0; }
 h1 { font-size: var(--text-xl); margin-block-end: var(--space-3); }
@@ -106,7 +132,7 @@ input, select, button {
   border-radius: var(--radius);
   border: 1px solid var(--color-border);
 }
-input, select { background: var(--color-surface); color: var(--color-text); inline-size: 100%; }
+input, select { background: var(--color-surface); color: var(--color-text); inline-size: 100%; min-inline-size: 0; }
 button {
   background: var(--color-accent);
   color: #102133;
@@ -114,21 +140,38 @@ button {
   font-weight: 700;
   cursor: pointer;
   inline-size: fit-content;
+  max-inline-size: 100%;
 }
 .hero { padding-block: var(--space-4); }
 .hero .lead { font-size: var(--text-md); color: var(--color-muted); max-inline-size: 32rem; }
 .hero form { max-inline-size: 32rem; }
-.result-list { list-style: none; padding-inline-start: 0; display: grid; gap: var(--space-3); }
+.search-page-form {
+  display: grid;
+  gap: var(--space-3);
+  margin-block-end: var(--space-4);
+}
+.search-page-form .field { display: flex; flex-direction: column; gap: var(--space-1); min-inline-size: 0; }
+.search-page-form button { inline-size: 100%; }
+.result-list {
+  list-style: none;
+  padding-inline-start: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
 .result-card {
   display: grid;
-  grid-template-columns: 64px 1fr;
+  grid-template-columns: 64px minmax(0, 1fr);
   gap: var(--space-3);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   padding-block: var(--space-3);
   padding-inline: var(--space-3);
+  min-inline-size: 0;
 }
+.result-card > div { min-inline-size: 0; }
 .result-card img, .cover-placeholder {
   inline-size: 64px;
   block-size: 96px;
@@ -143,8 +186,9 @@ button {
   font-size: var(--text-xl);
   font-weight: 700;
 }
-.result-card h2 { font-size: var(--text-md); margin-block-end: var(--space-1); }
-.result-meta { color: var(--color-muted); margin-block-end: var(--space-2); }
+.result-card h2 { font-size: var(--text-md); margin-block-end: var(--space-1); overflow-wrap: anywhere; }
+.result-card a { overflow-wrap: anywhere; }
+.result-meta { color: var(--color-muted); margin-block-end: var(--space-2); overflow-wrap: anywhere; }
 .badge, .chip {
   display: inline-block;
   border-radius: var(--radius);
@@ -185,21 +229,55 @@ button {
   margin-block-end: var(--space-4);
   padding-block: var(--space-4);
   padding-inline: var(--space-4);
+  min-inline-size: 0;
 }
 .location-card { border-inline-start: 4px solid var(--color-accent); }
 .book-details img { inline-size: 96px; block-size: 144px; object-fit: cover; }
+.cover-missing { margin: 0; color: var(--color-muted); }
+.book-details h2, .book-details p, .location-card p { overflow-wrap: anywhere; }
+.book-details-grid { display: grid; gap: var(--space-4); align-items: start; }
+.book-cover { min-inline-size: 0; }
+.book-info { min-inline-size: 0; }
 .site-footer {
   border-block-start: 1px solid var(--color-border);
   padding-block: var(--space-4);
-  padding-inline: var(--space-4);
   color: var(--color-muted);
 }
 .site-footer p { margin: 0; font-size: var(--text-sm); }
 nav a { margin-inline-end: var(--space-4); }
 img { max-inline-size: 100%; block-size: auto; }
+@media (min-width: 40em) {
+  .site-header-inner { flex-wrap: nowrap; }
+  .header-search { flex: 0 1 28rem; margin-inline-start: auto; }
+  .search-page-form {
+    grid-template-columns: minmax(0, 1fr) minmax(10rem, 16rem) auto;
+    align-items: end;
+  }
+  .search-page-form button { inline-size: auto; }
+  .result-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 64em) {
+  .book-details-grid {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}
 `;
 
-export function layout(title, content, { searchValue = "" } = {}) {
+export function layout(
+  title,
+  content,
+  { searchValue = "", showHeaderSearch = true } = {}
+) {
+  const headerSearch = showHeaderSearch
+    ? `<form class="header-search" method="get" action="/recherche" role="search">
+      <div class="field">
+        <label class="visually-hidden" for="site-q">Rechercher un livre</label>
+        <input id="site-q" name="q" type="search" value="${escapeHtml(searchValue)}" placeholder="Titre, auteur ou ISBN" autocomplete="off">
+      </div>
+      <button type="submit">Rechercher</button>
+    </form>`
+    : "";
+
   return `<!doctype html>
 <html lang="fr">
 <head>
@@ -210,23 +288,19 @@ export function layout(title, content, { searchValue = "" } = {}) {
 </head>
 <body>
 <header class="site-header">
-  <div class="site-header-inner">
+  <div class="container site-header-inner">
     <a class="brand" href="/">Ravenbooks</a>
-    <form class="header-search" method="get" action="/recherche" role="search">
-      <div class="field">
-        <label for="site-q">Rechercher un livre</label>
-        <input id="site-q" name="q" type="search" value="${escapeHtml(searchValue)}" placeholder="Titre, auteur ou ISBN" autocomplete="off">
-      </div>
-      <button type="submit">Rechercher</button>
-    </form>
+    ${headerSearch}
   </div>
 </header>
 <main>
+  <div class="container">
 ${content}
+  </div>
 </main>
 <footer class="site-footer">
-  <div class="site-footer-inner">
-    <p>Les informations sur les bibliothèques sont en cours de confirmation.</p>
+  <div class="container site-footer-inner">
+    <p>Les informations sur les biblioth?ques sont en cours de confirmation.</p>
   </div>
 </footer>
 </body>

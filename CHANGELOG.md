@@ -19,5 +19,7 @@ Format: [Keep a Changelog](https://keepachangelog.com). Sections per release: Ad
 ### Changed
 - Search results now use accessible book cards with cover thumbnails or letter placeholders, library badges, shelf-code chips, and full-size pagination controls; the book page leads with an “Où le trouver” card and keeps book details below.
 - Redesigned the home page with a shared server-rendered layout: design tokens in one inline `<style>` block, navy header with site-wide search, footer confirmation note, light/dark modes, and logical CSS properties. The same layout now wraps error and 404 pages.
+- Made the site responsive: one shared container and search bar, compact header, stacked-to-two-column result cards, and a book page that becomes two columns on desktop while keeping “Où le trouver” first in the HTML.
+- Fixed the duplicated book page content and oversized header search control: each book page now has one title, one “Où le trouver” card and one cover, and the header form stays in a single row with 2.75rem controls.
 - Book API responses now include a parsed `location` object (library, section, classification, author code, raw shelf code) and a clear "Emplacement non renseigné" label when no shelf location is recorded.
 - `db/seed.sql` now mirrors the production dump's table structure (column names, keys, constraints, collation) while keeping 50 fictional books and two fake accounts.
