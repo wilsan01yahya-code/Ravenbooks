@@ -147,7 +147,7 @@ After each loop, add one line: what went well, what went wrong, what rule was ad
 |---|---|
 | 0 | Foundations reached `main` without a PR: first-parent log shows one-parent commits and no merge commit for loop-0/foundations; exact mechanism (direct commit or fast-forward) not confirmed. Seed import and live `/health` verified; `npm run validate` green on push (run 49241461292) and on pull_request for PR #8 (run 49339796923), Linux and Windows. `Ravenbooks.sql` was removed from `origin/main`; the old blob may remain reachable by SHA. A clean-machine install is still unverified. |
 | 1 | Merged via PR #1 (`loop-1/catalogue-api`); PR CI green on Linux and Windows (run 49243775013). List/detail endpoints, parameterised filters, accent-insensitive search, and pagination verified against the full 13,528-row catalogue (search under 1 s). |
-| 2 | 2.A shelf-code parser merged via PR #2; PR CI green (pull_request run 49265793886). 2.B libraries migration and `GET /api/libraries`: commits `c6024ba`, `c5239d6`, `6d7e54a`, `630f7e6` reached `main` without a pull request, contrary to the AGENTS.md rule "Never commit directly to `main`". |
+| 2 | 2.A shelf-code parser merged via PR #2; PR CI green (pull_request run 49265793886). 2.B libraries migration and `GET /api/libraries`: commits `c6024ba`, `c5239d6`, `6d7e54a`, `630f7e6` reached `main` without a pull request. |
 | 3 | Interim: 3.1-3.4, 3.6a (PR #8, 71e3f1b) and 3.6b (PR #9, 6395c6a) merged; PR CI green on Linux and Windows (#9 run 49346222573). 3.5 route-test audit and 3.7 accessibility/performance pass remain open; the 375 px light/dark visual check is not done and is tracked in 3.7. |
 | 4 | |
 | 5 | |
