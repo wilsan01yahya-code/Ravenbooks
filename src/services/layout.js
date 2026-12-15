@@ -145,6 +145,70 @@ button {
 .hero { padding-block: var(--space-4); }
 .hero .lead { font-size: var(--text-md); color: var(--color-muted); max-inline-size: 32rem; }
 .hero form { max-inline-size: 32rem; }
+.showcase { margin-block-start: var(--space-5); }
+.showcase-pause-label {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-block: var(--space-2);
+  padding-inline: var(--space-3);
+  margin-block-end: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+.showcase-pause:focus-visible + .showcase-pause-label {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.showcase-sets { display: grid; }
+.showcase-set {
+  grid-area: 1 / 1;
+  list-style: none;
+  margin: 0;
+  padding-inline-start: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.showcase-item { min-inline-size: 0; }
+.showcase-link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-block-size: 44px;
+  color: var(--color-text);
+  text-decoration: none;
+}
+.showcase-link img {
+  inline-size: 120px;
+  block-size: 180px;
+  max-inline-size: 100%;
+  object-fit: cover;
+  border-radius: var(--radius);
+}
+.showcase-title { font-weight: 600; overflow-wrap: anywhere; }
+.showcase-author { color: var(--color-muted); overflow-wrap: anywhere; }
+.showcase-sets-rotating .showcase-set { animation: showcase-cycle 16s linear infinite; }
+.showcase-set-b { animation-delay: -8s; }
+@keyframes showcase-cycle {
+  0% { opacity: 1; visibility: visible; }
+  45% { opacity: 1; visibility: visible; }
+  50% { opacity: 0; visibility: hidden; }
+  95% { opacity: 0; visibility: hidden; }
+  100% { opacity: 1; visibility: visible; }
+}
+.showcase:hover .showcase-set,
+.showcase:focus-within .showcase-set,
+.showcase-pause:checked ~ .showcase-sets .showcase-set {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .showcase-sets-rotating .showcase-set { animation: none; }
+  .showcase-set-a { opacity: 1; visibility: visible; }
+  .showcase-set-b { display: none; }
+}
 .search-page-form {
   display: grid;
   gap: var(--space-3);
@@ -255,6 +319,7 @@ img { max-inline-size: 100%; block-size: auto; }
   }
   .search-page-form button { inline-size: auto; }
   .result-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .showcase-set { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (min-width: 64em) {
   .book-details-grid {

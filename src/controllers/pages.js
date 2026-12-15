@@ -6,7 +6,9 @@ import {
 import { findLibraryByCode, listLibraries } from "../services/libraries.js";
 import { buildBookLocation } from "../services/location.js";
 import { escapeHtml } from "../services/escape.js";
+import { httpUrl } from "../services/httpUrl.js";
 import { layout } from "../services/layout.js";
+import { getShowcaseBooks } from "../services/showcase.js";
 
 const RESULTS_PER_PAGE = 20;
 let librariesMissingWarned = false;
@@ -48,6 +50,39 @@ function homeSearchForm(query) {
 <input id="q" name="q" type="search" value="${escapeHtml(query)}" placeholder="Titre, auteur ou ISBN" autocomplete="off">
 <button type="submit">Rechercher</button>
 </form>
+</section>`;
+}
+
+function firstAuthor(authors) {
+  if (typeof authors !== "string") {
+    return "";
+  }
+  return authors.split(/[,;]/)[0]?.trim() ?? "";
+}
+
+function showcaseItem(book) {
+  const author = firstAuthor(book.authors);
+  return `<li class="showcase-item"><a class="showcase-link" href="/livre/${escapeHtml(book.id)}"><img src="${escapeHtml(book.cover_url)}" alt="Couverture de ${escapeHtml(book.title)}" loading="lazy" referrerpolicy="no-referrer" width="120" height="180"><span class="showcase-title">${escapeHtml(book.title)}</span>${author ? `<span class="showcase-author">${escapeHtml(author)}</span>` : ""}</a></li>`;
+}
+
+function showcaseSection(books) {
+  if (!Array.isArray(books) || books.length < 4) {
+    return "";
+  }
+
+  const rotating = books.length >= 8;
+  const sets = rotating
+    ? [books.slice(0, 4), books.slice(4, 8)]
+    : [books.slice(0, 4)];
+  const lists = sets
+    .map(
+      (set, index) =>
+        `<ul class="showcase-set showcase-set-${index === 0 ? "a" : "b"}">${set.map(showcaseItem).join("")}</ul>`
+    )
+    .join("");
+
+  return `<section class="showcase" aria-labelledby="showcase-title">
+<h2 id="showcase-title">À découvrir</h2>${rotating ? `<input class="visually-hidden showcase-pause" id="showcase-pause" type="checkbox"><label class="showcase-pause-label" for="showcase-pause">Mettre en pause</label>` : ""}<div class="showcase-sets${rotating ? " showcase-sets-rotating" : ""}">${lists}</div>
 </section>`;
 }
 
@@ -134,20 +169,6 @@ function usableIsbn(isbn) {
   return trimmed && trimmed !== "0" ? trimmed : null;
 }
 
-function httpUrl(value) {
-  if (typeof value !== "string") {
-    return null;
-  }
-  try {
-    const url = new URL(value.trim());
-    return url.protocol === "http:" || url.protocol === "https:"
-      ? value.trim()
-      : null;
-  } catch {
-    return null;
-  }
-}
-
 async function loadLibraryByCode(database, code) {
   try {
     return await findLibraryByCode(database, code);
@@ -167,14 +188,20 @@ async function loadLibraryByCode(database, code) {
 
 export function createPagesController(database) {
   return {
-    home(request, response) {
+    async home(request, response) {
       const query = request.query.q ?? "";
+      let showcase = "";
+      try {
+        showcase = showcaseSection(await getShowcaseBooks(database));
+      } catch {
+        showcase = "";
+      }
       sendHtml(
         response,
         200,
         layout(
           "Ravenbooks — Catalogue des bibliothèques de Djibouti",
-          homeSearchForm(query),
+          `${homeSearchForm(query)}${showcase ? `\n${showcase}` : ""}`,
           { searchValue: query, showHeaderSearch: false }
         )
       );
