@@ -15,6 +15,7 @@ Format: [Keep a Changelog](https://keepachangelog.com). Sections per release: Ad
 - Search results page (`GET /recherche`) with accent-insensitive search, library filter, pagination, and a clear empty state.
 - Book page (`GET /livre/:id`) with a “Où le trouver” block (library, section, shelf code, “Emplacement non renseigné” fallback) and graceful fallbacks for missing cover, ISBN, language, and description; search result titles now link to it.
 - Security headers on every response (Content-Security-Policy, X-Frame-Options, X-Content-Type-Options, Referrer-Policy; no X-Powered-By), with all dynamic HTML output escaped through one shared function; unmatched routes now get a static “Page introuvable” HTML 404 page.
+- Home page “À découvrir” showcase (requirement F11): eight randomly chosen books with a usable cover, shown as two rotating sets of four with a pause control and no JavaScript; the home page renders unchanged when the showcase cannot be built.
 
 ### Changed
 - Search results now use accessible book cards with cover thumbnails or letter placeholders, library badges, shelf-code chips, and full-size pagination controls; the book page leads with an “Où le trouver” card and keeps book details below.
