@@ -15,7 +15,8 @@ Format: [Keep a Changelog](https://keepachangelog.com). Sections per release: Ad
 - Search results page (`GET /recherche`) with accent-insensitive search, library filter, pagination, and a clear empty state.
 - Book page (`GET /livre/:id`) with a “Où le trouver” block (library, section, shelf code, “Emplacement non renseigné” fallback) and graceful fallbacks for missing cover, ISBN, language, and description; search result titles now link to it.
 - Security headers on every response (Content-Security-Policy, X-Frame-Options, X-Content-Type-Options, Referrer-Policy; no X-Powered-By), with all dynamic HTML output escaped through one shared function; unmatched routes now get a static “Page introuvable” HTML 404 page.
-- Home page “À découvrir” showcase (requirement F11): eight randomly chosen books with a usable cover, shown as two rotating sets of four with a pause control and no JavaScript; the home page renders unchanged when the showcase cannot be built.
+- Home page “À découvrir” showcase: eight randomly chosen books with a usable cover, shown as a 3D-style coverflow carousel (vanilla JS, self-contained) with prev/next arrows, dots, keyboard, drag/swipe, wrap-around, and reduced-motion support; each book links to `/livre/:id`. CSP updated to allow the inline carousel script. The home page renders unchanged when the showcase cannot be built. Note: this replaces the previous no-JS showcase; SPEC.md F11/AGENTS “no JavaScript” constraint needs a human decision to update.
+- Home hero restructured: search (right) and showcase (left) share one row on desktop (>=900px); stacked on mobile with search first. Carousel uses container queries to adapt to the narrower hero column.
 
 ### Changed
 - Search results now use accessible book cards with cover thumbnails or letter placeholders, library badges, shelf-code chips, and full-size pagination controls; the book page leads with an “Où le trouver” card and keeps book details below.
