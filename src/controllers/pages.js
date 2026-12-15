@@ -24,13 +24,17 @@ function searchForm({ query, library, libraries = [] }) {
     )
   ].join("");
 
-  return `<form method="get" action="/recherche" role="search">
+  return `<form class="search-page-form" method="get" action="/recherche" role="search">
+<div class="field">
 <label for="q">Rechercher un livre</label>
 <input id="q" name="q" type="search" value="${escapeHtml(query)}" placeholder="Titre, auteur ou ISBN" autocomplete="off">
+</div>
+<div class="field">
 <label for="library">Bibliothèque</label>
 <select id="library" name="library">
 ${options}
 </select>
+</div>
 <button type="submit">Rechercher</button>
 </form>`;
 }
@@ -171,7 +175,7 @@ export function createPagesController(database) {
         layout(
           "Ravenbooks — Catalogue des bibliothèques de Djibouti",
           homeSearchForm(query),
-          { searchValue: query }
+          { searchValue: query, showHeaderSearch: false }
         )
       );
     },
@@ -254,7 +258,7 @@ export function createPagesController(database) {
             "Recherche — Ravenbooks",
             `${searchForm({ query, library, libraries })}\n${summary}` +
               `${pagination ? `\n${pagination}` : ""}`,
-            { searchValue: query }
+            { searchValue: query, showHeaderSearch: false }
           )
         );
       } catch (_error) {
@@ -307,7 +311,20 @@ export function createPagesController(database) {
           `<p>Cote : ${escapeHtml(location.recorded ? location.shelfCode : "Emplacement non renseigné")}</p>`
         ].join("");
 
+        const cover = coverUrl
+          ? `<img loading="lazy" referrerpolicy="no-referrer" alt="Couverture de ${escapeHtml(book.title)}" src="${escapeHtml(coverUrl)}">`
+          : `<p class="cover-missing">Couverture non disponible</p>`;
+
         const content =
+          `<p><a href="/recherche">Retour à la recherche</a></p>` +
+          `<div class="book-layout">` +
+          `<section class="location-card"><h2>Où le trouver</h2>${whereLines}</section>` +
+          `<section class="book-details">` +
+          `<div class="book-details-grid">` +
+          `<div class="book-cover">${cover}</div>` +
+          `<div class="book-info">` +
+          `<h2>${escapeHtml(book.title)}</h2>` +
+          `<p>Auteur : ${escapeHtml(book.authors?.trim() ? book.authors : "non renseigné")}</p>` +
           `<p><a href="/recherche">Retour à la recherche</a></p>` +
           `<section class="location-card"><h2>Où le trouver</h2>${whereLines}</section>` +
           `<section class="book-details">` +
@@ -322,7 +339,10 @@ export function createPagesController(database) {
           (isbn ? `<p>ISBN : ${escapeHtml(isbn)}</p>` : "") +
           `<h3>Description</h3>` +
           `<p>${escapeHtml(book.description?.trim() ? book.description : "Description non renseignée")}</p>` +
-          `</section>`;
+          `</div>` +
+          `</div>` +
+          `</section>` +
+          `</div>`;
 
         sendHtml(response, 200, layout(`${book.title} — Ravenbooks`, content));
       } catch (_error) {
