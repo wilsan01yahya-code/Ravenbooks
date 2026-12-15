@@ -1,4 +1,4 @@
-import { jest } from "@jest/globals";
+﻿import { jest } from "@jest/globals";
 import request from "supertest";
 import { createApp } from "../src/app.js";
 import {
@@ -43,33 +43,54 @@ afterEach(() => {
 });
 
 describe("home showcase (3.8)", () => {
-  test("shows 8 distinct books in two sets of 4 with book links", async () => {
+  test("renders a coverflow carousel with 8 distinct book slides and links", async () => {
     const database = createShowcaseDatabase({ rows: makeBooks(8) });
 
     const response = await request(createApp(database)).get("/");
 
     expect(response.status).toBe(200);
-    expect(response.text).toContain('id="showcase-title">À découvrir');
-    expect(response.text).toContain('id="showcase-pause" type="checkbox"');
-    expect(response.text).toContain(
-      'for="showcase-pause">Mettre en pause</label>'
-    );
-    const sets = response.text.match(/<ul class="showcase-set /g) ?? [];
-    expect(sets).toHaveLength(2);
+    expect(response.text).toContain('class="coverflow"');
+    expect(response.text).toContain('role="region"');
+    expect(response.text).toContain('aria-roledescription="carousel"');
+    expect(response.text).toContain('aria-label="À découvrir"');
+    const slides = response.text.match(/class="coverflow-slide/g) ?? [];
+    expect(slides).toHaveLength(8);
     const links = response.text.match(/href="\/livre\/\d+"/g) ?? [];
     expect(new Set(links).size).toBe(8);
     for (let id = 1; id <= 8; id += 1) {
       expect(response.text).toContain(`href="/livre/${id}"`);
     }
-    expect(response.text.indexOf('href="/livre/1"')).toBeLessThan(
-      response.text.indexOf('href="/livre/5"')
-    );
-    expect(response.text).toContain('alt="Couverture de Livre 1"');
+    expect(response.text).toContain('alt="Couverture de Livre 1 par Auteur 1"');
+    expect(response.text).toContain('loading="eager"');
     expect(response.text).toContain('loading="lazy"');
     expect(response.text).toContain('referrerpolicy="no-referrer"');
-    expect(response.text).toContain('width="120" height="180"');
     expect(response.text).toContain("Auteur 1");
     expect(response.text).not.toContain("Coauteur ignoré");
+  });
+
+  test("has arrows, dots, live region, and self-contained script", async () => {
+    const database = createShowcaseDatabase({ rows: makeBooks(8) });
+
+    const response = await request(createApp(database)).get("/");
+
+    expect(response.status).toBe(200);
+    expect(response.text).toContain('aria-label="Livre précédent"');
+    expect(response.text).toContain('aria-label="Livre suivant"');
+    expect(response.text).toContain(
+      'class="coverflow-arrow coverflow-arrow-prev"'
+    );
+    expect(response.text).toContain(
+      'class="coverflow-arrow coverflow-arrow-next"'
+    );
+    const dots = response.text.match(/<button class="coverflow-dot/g) ?? [];
+    expect(dots).toHaveLength(8);
+    expect(response.text).toContain('aria-label="Aller au livre 1"');
+    expect(response.text).toContain('aria-current="true"');
+    expect(response.text).toContain('id="coverflow-live"');
+    expect(response.text).toContain('aria-live="polite"');
+    // Inline script present (coverflow behavior); no external scripts.
+    expect(response.text).toContain("<script>");
+    expect(response.text).not.toMatch(/<script[^>]+src=/i);
   });
 
   test("books without a cover or with a non-http(s) cover never appear", async () => {
@@ -118,6 +139,7 @@ describe("home showcase (3.8)", () => {
     expect(response.text).toContain(
       "&lt;script&gt;alert(1)&lt;/script&gt; Livre"
     );
+    // No injected script tag from data (the coverflow's own script is expected).
     expect(response.text).not.toContain("<script>alert(1)</script>");
   });
 
@@ -133,7 +155,7 @@ describe("home showcase (3.8)", () => {
     expect(first.status).toBe(200);
     expect(second.status).toBe(200);
     expect(first.text).toContain('name="q"');
-    expect(first.text).not.toContain('id="showcase-title"');
+    expect(first.text).not.toContain('class="coverflow"');
     expect(console.error).toHaveBeenCalledTimes(1);
     expect(String(console.error.mock.calls[0][0])).toContain(
       "ER_TEST_SHOWCASE"
@@ -148,23 +170,20 @@ describe("home showcase (3.8)", () => {
 
     expect(response.status).toBe(200);
     expect(response.text).toContain('name="q"');
-    expect(response.text).not.toContain('id="showcase-title"');
+    expect(response.text).not.toContain('class="coverflow"');
   });
 
-  test("4 to 7 books shows one set only and no rotation", async () => {
+  test("4 to 7 books still renders a coverflow with all books", async () => {
     const database = createShowcaseDatabase({ rows: makeBooks(6) });
 
     const response = await request(createApp(database)).get("/");
 
     expect(response.status).toBe(200);
-    expect(response.text).toContain('id="showcase-title"');
-    const sets = response.text.match(/<ul class="showcase-set /g) ?? [];
-    expect(sets).toHaveLength(1);
-    expect(response.text).toContain('href="/livre/1"');
-    expect(response.text).not.toContain(
-      'class="showcase-sets showcase-sets-rotating"'
-    );
-    expect(response.text).not.toContain('id="showcase-pause"');
+    expect(response.text).toContain('class="coverflow"');
+    const slides = response.text.match(/class="coverflow-slide/g) ?? [];
+    expect(slides).toHaveLength(6);
+    const dots = response.text.match(/<button class="coverflow-dot/g) ?? [];
+    expect(dots).toHaveLength(6);
   });
 
   test("showcase cache is reused within 5 minutes and refreshed after", async () => {
@@ -185,37 +204,36 @@ describe("home showcase (3.8)", () => {
     expect(Object.keys(first[0]).sort()).toEqual([
       "authors",
       "cover_url",
+      "description",
       "id",
       "title"
     ]);
   });
 
-  test("stylesheet contains the reduced-motion rule and the pause rules", async () => {
+  test("stylesheet contains coverflow 3D layout and reduced-motion rule", async () => {
     const database = createShowcaseDatabase({ rows: [] });
 
     const response = await request(createApp(database)).get("/");
 
     const style = response.text.match(/<style>([\s\S]*?)<\/style>/)?.[1] ?? "";
+    expect(style).toContain(".coverflow-stage");
+    expect(style).toContain("perspective");
+    expect(style).toContain("transform-style: preserve-3d");
+    expect(style).toContain(".coverflow-arrow");
+    expect(style).toContain(".coverflow-dot");
     expect(style).toContain("@media (prefers-reduced-motion: reduce)");
-    expect(style).toContain(".showcase-set-b { display: none; }");
-    expect(style).toContain("animation-play-state: paused");
-    expect(style).toContain(".showcase-pause:checked");
-    expect(style).toContain(":focus-within");
-    expect(style).toContain(".showcase:hover");
-    expect(style).toContain("visibility: hidden");
-    expect(style).toContain("@keyframes showcase-cycle");
-    expect(style).toContain("grid-area: 1 / 1");
+    expect(style).toContain(".coverflow-caption.is-changing");
   });
 
-  test("home page has no script tag and exactly one q input", async () => {
+  test("home page has exactly one q input and no external scripts", async () => {
     const database = createShowcaseDatabase({ rows: makeBooks(8) });
 
     const response = await request(createApp(database)).get("/");
 
     expect(response.status).toBe(200);
-    expect(response.text).not.toContain("<script");
     const inputs = response.text.match(/<input[^>]*name="q"/g) ?? [];
     expect(inputs).toHaveLength(1);
+    expect(response.text).not.toMatch(/<script[^>]+src=/i);
   });
 
   test("home page stays under 50 KB", async () => {

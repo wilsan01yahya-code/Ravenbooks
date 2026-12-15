@@ -2,7 +2,7 @@ import { httpUrl } from "./httpUrl.js";
 
 export const SHOWCASE_CACHE_MS = 5 * 60 * 1000;
 const SHOWCASE_ERROR_LOG_MS = 60 * 1000;
-const SHOWCASE_COLUMNS = "id, title, authors, cover_url";
+const SHOWCASE_COLUMNS = "id, title, authors, cover_url, description";
 const SHOWCASE_WHERE =
   "cover_url LIKE 'http%' AND title IS NOT NULL AND title <> ''";
 
@@ -24,6 +24,17 @@ function logShowcaseError(error, nowMs) {
   console.error(`showcase: ${code} ${message}`);
 }
 
+function oneLine(text) {
+  if (typeof text !== "string") {
+    return "";
+  }
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (!clean) {
+    return "";
+  }
+  return clean.length > 120 ? `${clean.slice(0, 117).trimEnd()}...` : clean;
+}
+
 function toShowcaseBook(row) {
   const coverUrl = httpUrl(row?.cover_url);
   if (!coverUrl || typeof row?.title !== "string" || row.title.trim() === "") {
@@ -33,7 +44,8 @@ function toShowcaseBook(row) {
     id: row.id,
     title: row.title,
     authors: row.authors,
-    cover_url: coverUrl
+    cover_url: coverUrl,
+    description: oneLine(row?.description)
   };
 }
 
