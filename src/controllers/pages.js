@@ -6,7 +6,9 @@ import {
 import { findLibraryByCode, listLibraries } from "../services/libraries.js";
 import { buildBookLocation } from "../services/location.js";
 import { escapeHtml } from "../services/escape.js";
+import { httpUrl } from "../services/httpUrl.js";
 import { layout } from "../services/layout.js";
+import { getShowcaseBooks } from "../services/showcase.js";
 
 const RESULTS_PER_PAGE = 20;
 let librariesMissingWarned = false;
@@ -39,15 +41,143 @@ ${options}
 </form>`;
 }
 
-function homeSearchForm(query) {
-  return `<section class="hero">
-<h1>Trouver un livre à Djibouti</h1>
-<p class="lead">Recherchez un titre, un auteur ou un ISBN pour savoir quelle bibliothèque a le livre et où il se trouve sur l'étagère.</p>
-<form method="get" action="/recherche" role="search">
-<label for="q">Rechercher un livre</label>
-<input id="q" name="q" type="search" value="${escapeHtml(query)}" placeholder="Titre, auteur ou ISBN" autocomplete="off">
-<button type="submit">Rechercher</button>
-</form>
+function homeSearchBlock(query) {
+  return `<div class="hero__search">
+  <h1>Trouver un livre à Djibouti</h1>
+  <p class="lead">Recherchez un titre, un auteur ou un ISBN pour savoir quelle bibliothèque a le livre et où il se trouve sur l'étagère.</p>
+  <form class="hero-form" method="get" action="/recherche" role="search">
+    <label for="q">Rechercher un livre</label>
+    <div class="hero-form-row">
+      <input id="q" name="q" type="search" value="${escapeHtml(query)}" placeholder="Titre, auteur ou ISBN" autocomplete="off">
+      <button type="submit">Rechercher</button>
+    </div>
+  </form>
+</div>`;
+}
+
+function firstAuthor(authors) {
+  if (typeof authors !== "string") {
+    return "";
+  }
+  return authors.split(/[,;]/)[0]?.trim() ?? "";
+}
+
+function initialPos(index, total) {
+  if (index === 0) return "0";
+  if (index === 1) return "1";
+  if (index === 2) return "2";
+  if (index === total - 1) return "-1";
+  if (index === total - 2) return "-2";
+  return "hidden";
+}
+
+function showcaseSlide(book, index, total) {
+  const author = firstAuthor(book.authors);
+  const pos = initialPos(index, total);
+  const active = index === 0 ? " is-active" : "";
+  const loading = index <= 2 || index >= total - 2 ? "eager" : "lazy";
+  const alt = author
+    ? `Couverture de ${escapeHtml(book.title)} par ${escapeHtml(author)}`
+    : `Couverture de ${escapeHtml(book.title)}`;
+  return `<a class="coverflow-slide${active}" data-index="${index}" data-pos="${pos}" href="/livre/${escapeHtml(book.id)}" aria-label="Voir ${alt}" aria-hidden="${index === 0 ? "false" : "true"}">
+  <span class="coverflow-cover-wrap">
+    <img class="coverflow-cover" src="${escapeHtml(book.cover_url)}" alt="${alt}" width="400" height="600" loading="${loading}" decoding="async" referrerpolicy="no-referrer">
+  </span>
+</a>`;
+}
+
+function showcaseSection(books) {
+  if (!Array.isArray(books) || books.length < 4) {
+    return "";
+  }
+  const total = books.length;
+  const slides = books
+    .map((book, index) => showcaseSlide(book, index, total))
+    .join("");
+  const dots = books
+    .map(
+      (_, index) =>
+        `<button class="coverflow-dot${index === 0 ? " is-active" : ""}" type="button" aria-label="Aller au livre ${index + 1}"${index === 0 ? ' aria-current="true"' : ""}><span class="coverflow-dot-inner"></span></button>`
+    )
+    .join("");
+  const first = books[0];
+  const firstAuthorName = firstAuthor(first.authors);
+  const firstDesc =
+    typeof first.description === "string" ? first.description : "";
+  const data = JSON.stringify(
+    books.map((b) => ({
+      id: b.id,
+      title: b.title ?? "",
+      author: firstAuthor(b.authors),
+      description: typeof b.description === "string" ? b.description : ""
+    }))
+  ).replace(/</g, "\\u003c");
+  return `<section class="coverflow" role="region" aria-roledescription="carousel" aria-label="À découvrir" data-coverflow>
+  <p class="coverflow-eyebrow">À découvrir</p>
+  <div class="coverflow-stage">
+    <button class="coverflow-arrow coverflow-arrow-prev" type="button" aria-label="Livre précédent">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+    </button>
+    <div class="coverflow-viewport">
+      <div class="coverflow-track">${slides}</div>
+    </div>
+    <button class="coverflow-arrow coverflow-arrow-next" type="button" aria-label="Livre suivant">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+    </button>
+  </div>
+  <div class="coverflow-caption" aria-live="off">
+    <a class="coverflow-title-link" id="coverflow-title-link" href="/livre/${escapeHtml(first.id)}">
+      <span class="coverflow-title" id="coverflow-title">${escapeHtml(first.title ?? "")}</span>
+    </a>
+    <p class="coverflow-author" id="coverflow-author">${escapeHtml(firstAuthorName)}</p>
+    <p class="coverflow-desc" id="coverflow-desc">${escapeHtml(firstDesc)}</p>
+  </div>
+  <div class="coverflow-dots" aria-label="Choisir un livre">${dots}</div>
+  <p id="coverflow-live" class="coverflow-sr" aria-live="polite" aria-atomic="true"></p>
+  <script type="application/json" id="coverflow-data">${data}</script>
+  <script>
+(function(){
+  var root=document.querySelector('[data-coverflow]');
+  if(!root) return;
+  var dataEl=document.getElementById('coverflow-data');
+  var items=[];
+  try{ items=JSON.parse(dataEl?dataEl.textContent:'[]'); }catch(e){ items=[]; }
+  var slides=[].slice.call(root.querySelectorAll('.coverflow-slide'));
+  var dots=[].slice.call(root.querySelectorAll('.coverflow-dot'));
+  var prev=root.querySelector('.coverflow-arrow-prev');
+  var next=root.querySelector('.coverflow-arrow-next');
+  var live=document.getElementById('coverflow-live');
+  var titleLink=document.getElementById('coverflow-title-link');
+  var titleEl=document.getElementById('coverflow-title');
+  var authorEl=document.getElementById('coverflow-author');
+  var descEl=document.getElementById('coverflow-desc');
+  var caption=root.querySelector('.coverflow-caption');
+  var total=slides.length;
+  var active=0;
+  var pointerDown=false, startX=0, deltaX=0, dragged=false;
+  function mod(n,m){ return ((n%m)+m)%m; }
+  function offsetFor(i){ var d=i-active; if(d> total/2) d-=total; if(d<-total/2) d+=total; return d; }
+  function posFor(i){ var d=offsetFor(i); if(d===0) return '0'; if(d===-1) return '-1'; if(d===1) return '1'; if(d===-2) return '-2'; if(d===2) return '2'; return 'hidden'; }
+  function setCaption(i){ var item=items[i]||{}; if(!caption) return; caption.classList.add('is-changing'); window.setTimeout(function(){ if(titleLink) titleLink.href='/livre/'+encodeURIComponent(item.id||''); if(titleEl) titleEl.textContent=item.title||''; if(authorEl) authorEl.textContent=item.author||''; if(descEl){ descEl.textContent=item.description||''; } caption.classList.remove('is-changing'); }, 120); }
+  function update(){ for(var i=0;i<total;i++){ var d=offsetFor(i); var p=posFor(i); slides[i].style.setProperty('--d', d); slides[i].style.setProperty('--abs-d', Math.abs(d)); slides[i].setAttribute('data-pos', p); var isActive=p==='0'; slides[i].classList.toggle('is-active', isActive); slides[i].setAttribute('aria-hidden', isActive ? 'false' : 'true'); slides[i].tabIndex = isActive ? 0 : -1; var img=slides[i].querySelector('img'); if(img && p!=='hidden') img.loading='eager'; } for(var j=0;j<dots.length;j++){ var on=j===active; dots[j].classList.toggle('is-active', on); if(on) dots[j].setAttribute('aria-current','true'); else dots[j].removeAttribute('aria-current'); } var item=items[active]||{}; if(live) live.textContent='Livre '+(active+1)+' sur '+total+' : '+(item.title||''); setCaption(active); }
+  function goTo(i){ active=mod(i,total); update(); }
+  function goNext(){ goTo(active+1); }
+  function goPrev(){ goTo(active-1); }
+  prev.addEventListener('click', function(){ goPrev(); });
+  next.addEventListener('click', function(){ goNext(); });
+  for(var k=0;k<dots.length;k++){ (function(idx){ dots[idx].addEventListener('click', function(){ goTo(idx); }); })(k); }
+  for(var s=0;s<slides.length;s++){ (function(idx){ slides[idx].addEventListener('click', function(e){ if(dragged){ e.preventDefault(); return; } if(idx!==active){ e.preventDefault(); goTo(idx); } }); slides[idx].addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); if(idx!==active) goTo(idx); else window.location.href='/livre/'+encodeURIComponent((items[idx]||{}).id||''); } }); })(s); }
+  root.addEventListener('keydown', function(e){ if(e.key==='ArrowLeft'){ e.preventDefault(); goPrev(); } else if(e.key==='ArrowRight'){ e.preventDefault(); goNext(); } else if(e.key==='Home'){ e.preventDefault(); goTo(0); } else if(e.key==='End'){ e.preventDefault(); goTo(total-1); } });
+  var viewport=root.querySelector('.coverflow-viewport');
+  function onPointerDown(e){ if(e.target.closest('button') && !e.target.closest('.coverflow-slide')) return; pointerDown=true; dragged=false; startX=e.clientX; deltaX=0; if(viewport.setPointerCapture) viewport.setPointerCapture(e.pointerId); }
+  function onPointerMove(e){ if(!pointerDown) return; deltaX=e.clientX-startX; if(Math.abs(deltaX)>8) dragged=true; }
+  function onPointerUp(){ if(!pointerDown) return; pointerDown=false; if(Math.abs(deltaX)>40){ if(deltaX<0) goNext(); else goPrev(); } setTimeout(function(){ dragged=false; }, 0); }
+  viewport.addEventListener('pointerdown', onPointerDown); viewport.addEventListener('pointermove', onPointerMove); viewport.addEventListener('pointerup', onPointerUp); viewport.addEventListener('pointercancel', onPointerUp); viewport.addEventListener('pointerleave', function(){ if(pointerDown) onPointerUp(); });
+  for(var i=0;i<total;i++){ var d=offsetFor(i); var p=posFor(i); slides[i].style.setProperty('--d', d); slides[i].style.setProperty('--abs-d', Math.abs(d)); slides[i].setAttribute('data-pos', p); var isActive=p==='0'; slides[i].classList.toggle('is-active', isActive); slides[i].setAttribute('aria-hidden', isActive ? 'false' : 'true'); slides[i].tabIndex = isActive ? 0 : -1; }
+  for(var j=0;j<dots.length;j++){ var on=j===active; dots[j].classList.toggle('is-active', on); if(on) dots[j].setAttribute('aria-current','true'); else dots[j].removeAttribute('aria-current'); }
+  var first=items[0]||{}; if(live) live.textContent='Livre 1 sur '+total+' : '+(first.title||'');
+})();
+</script>
 </section>`;
 }
 
@@ -134,20 +264,6 @@ function usableIsbn(isbn) {
   return trimmed && trimmed !== "0" ? trimmed : null;
 }
 
-function httpUrl(value) {
-  if (typeof value !== "string") {
-    return null;
-  }
-  try {
-    const url = new URL(value.trim());
-    return url.protocol === "http:" || url.protocol === "https:"
-      ? value.trim()
-      : null;
-  } catch {
-    return null;
-  }
-}
-
 async function loadLibraryByCode(database, code) {
   try {
     return await findLibraryByCode(database, code);
@@ -167,14 +283,27 @@ async function loadLibraryByCode(database, code) {
 
 export function createPagesController(database) {
   return {
-    home(request, response) {
+    async home(request, response) {
       const query = request.query.q ?? "";
+      let showcase = "";
+      try {
+        showcase = showcaseSection(await getShowcaseBooks(database));
+      } catch {
+        showcase = "";
+      }
+      const showcaseBlock = showcase
+        ? `<div class="hero__showcase">${showcase}</div>`
+        : "";
+      const content = `<section class="hero">
+  ${homeSearchBlock(query)}
+  ${showcaseBlock}
+</section>`;
       sendHtml(
         response,
         200,
         layout(
           "Ravenbooks — Catalogue des bibliothèques de Djibouti",
-          homeSearchForm(query),
+          content,
           { searchValue: query, showHeaderSearch: false }
         )
       );

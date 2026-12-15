@@ -20,7 +20,7 @@ function createSearchDatabase() {
 }
 
 describe("design foundation (3.6a)", () => {
-  test("home, 404 and error pages include lang fr, viewport meta and no script", async () => {
+  test("home, 404 and error pages include lang fr, viewport meta and no external script", async () => {
     const app = createApp(createSearchDatabase());
     const pages = [
       await request(app).get("/"),
@@ -31,8 +31,13 @@ describe("design foundation (3.6a)", () => {
     for (const response of pages) {
       expect(response.text).toContain('<html lang="fr">');
       expect(response.text).toContain('name="viewport"');
-      expect(response.text).not.toMatch(/<script\b/i);
+      // No external scripts on any page. The home page may contain a
+      // self-contained inline coverflow script (no src attribute).
+      expect(response.text).not.toMatch(/<script[^>]+src=/i);
     }
+    // 404 and error pages have no scripts at all.
+    expect(pages[1].text).not.toMatch(/<script\b/i);
+    expect(pages[2].text).not.toMatch(/<script\b/i);
   });
 
   test("home, 404 and error pages stay under 50 KB", async () => {
