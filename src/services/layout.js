@@ -228,6 +228,7 @@ button {
   --showcase-height: calc(32px + 36px + var(--cf-stage-h) + 56px + var(--cf-gap) + var(--cf-caption-h) + 24px + 44px + 32px);
   margin-block-start: 0;
   padding-block: clamp(16px, 3vw, 32px);
+  padding-top: 0px;
   padding-inline: clamp(12px, 2.5vw, 24px);
   background: var(--bg);
   color: var(--text);
@@ -251,7 +252,7 @@ button {
   }
 }
 .coverflow-eyebrow {
-  margin: 0 0 20px;
+  margin: 0px;
   text-align: center;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 0.8125rem;
@@ -400,13 +401,12 @@ button {
 .coverflow-title {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   overflow: hidden;
   font-family: ui-serif, Georgia, "Times New Roman", serif;
   font-weight: 500;
   font-size: clamp(1.125rem, 0.95rem + 0.8vw, 1.5rem);
-  line-height: 1.25;
-  min-block-size: calc(var(--cf-title-lh) * var(--cf-title-lines));
+  line-height: 1.2;
   text-wrap: balance;
   color: var(--text);
   transition: color 200ms ease;
@@ -416,10 +416,6 @@ button {
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 0.9375rem;
   line-height: 1.5;
-  block-size: var(--cf-author-h);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   color: var(--text-muted);
 }
 .coverflow-desc {
@@ -427,12 +423,11 @@ button {
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 0.9375rem;
   line-height: 1.6;
-  min-block-size: calc(var(--cf-desc-lh) * var(--cf-desc-lines));
+  color: var(--text-muted);
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
-  color: var(--text-muted);
 }
 .coverflow-arrow {
   position: absolute;
