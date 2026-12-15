@@ -57,7 +57,7 @@ Deferred out of Loop 3:
 - [x] **0.9 README.** How to install, configure `.env`, import the seed, run the app, run the tests. *Done when:* someone else can follow it from a clean machine.
 - [x] **0.10 Single validation gate.** Add `npm run validate` that runs lint, tests, the build (if any), and a cross-platform Node script that fails if Git tracks `.env`, any `.sql` file except `db/seed.sql`, `*.log`, or `node_modules/`. *Done when:* it passes on the clean repo and a test proves it fails when a dummy `.env` is tracked.
 - [x] **0.11 Update `AGENTS.md`.** Check that the "Checks" section matches the real `npm run validate` behaviour. *Done when:* the commands in the file match `package.json`.
-- [x] **0.12 Add CI.** A GitHub Actions workflow that runs `npm run validate` on every pull request and push to `main`, on both Linux and Windows, with minimal job permissions. *Done when:* a pull request shows green checks. *Status:* green on push (run 49241461292) and on pull_request (run 49346222573), Linux and Windows.
+- [x] **0.12 Add CI.** A GitHub Actions workflow that runs `npm run validate` on every pull request and push to `main`, on both Linux and Windows, with minimal job permissions. *Done when:* a pull request shows green checks. *Status:* green on push (run 49241461292) and on pull_request for PR #8 (run 49339796923), Linux and Windows.
 
 ## Completion rule
 
