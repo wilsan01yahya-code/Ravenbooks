@@ -233,7 +233,6 @@ button {
 .book-details img { inline-size: 96px; block-size: 144px; object-fit: cover; }
 .cover-missing { margin: 0; color: var(--color-muted); }
 .book-details h2, .book-details p, .location-card p { overflow-wrap: anywhere; }
-.book-layout { display: grid; gap: var(--space-4); }
 .book-details-grid { display: grid; gap: var(--space-4); align-items: start; }
 .book-cover { min-inline-size: 0; }
 .book-info { min-inline-size: 0; }

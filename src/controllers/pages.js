@@ -317,21 +317,12 @@ export function createPagesController(database) {
 
         const content =
           `<p><a href="/recherche">Retour à la recherche</a></p>` +
-          `<div class="book-layout">` +
+          `<h1>${escapeHtml(book.title)}</h1>` +
           `<section class="location-card"><h2>Où le trouver</h2>${whereLines}</section>` +
           `<section class="book-details">` +
           `<div class="book-details-grid">` +
           `<div class="book-cover">${cover}</div>` +
           `<div class="book-info">` +
-          `<h2>${escapeHtml(book.title)}</h2>` +
-          `<p>Auteur : ${escapeHtml(book.authors?.trim() ? book.authors : "non renseigné")}</p>` +
-          `<p><a href="/recherche">Retour à la recherche</a></p>` +
-          `<section class="location-card"><h2>Où le trouver</h2>${whereLines}</section>` +
-          `<section class="book-details">` +
-          `<h2>${escapeHtml(book.title)}</h2>` +
-          (coverUrl
-            ? `<img loading="lazy" referrerpolicy="no-referrer" alt="Couverture de ${escapeHtml(book.title)}" src="${escapeHtml(coverUrl)}">`
-            : `<p>Couverture non disponible</p>`) +
           `<p>Auteur : ${escapeHtml(book.authors?.trim() ? book.authors : "non renseigné")}</p>` +
           `<p>Éditeur : ${escapeHtml(book.publisher?.trim() ? book.publisher : "non renseigné")}</p>` +
           `<p>Année : ${escapeHtml(book.publishedDate ? book.publishedDate : "non renseignée")}</p>` +
@@ -341,8 +332,7 @@ export function createPagesController(database) {
           `<p>${escapeHtml(book.description?.trim() ? book.description : "Description non renseignée")}</p>` +
           `</div>` +
           `</div>` +
-          `</section>` +
-          `</div>`;
+          `</section>`;
 
         sendHtml(response, 200, layout(`${book.title} — Ravenbooks`, content));
       } catch (_error) {
