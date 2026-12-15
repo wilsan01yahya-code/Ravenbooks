@@ -77,7 +77,7 @@ A loop is finished only when **every** exit criterion is true. Do not start the 
 
 **Delivers:** home and search page, results list, book page with the "Où le trouver" block. Library pages (F4) are excluded from Loop 3 until the libraries task B is merged.
 
-**Status:** in progress - 3.1-3.4, 3.6a, 3.6b merged; 3.5 route-test audit and 3.7 accessibility/performance pass open
+**Status:** in progress - 3.1-3.4, 3.6a, 3.6b merged; 3.5 route-test audit and 3.7 accessibility/performance pass and 3.8 home showcase open
 
 **Risks:**
 - Slow pages on poor connections. *Mitigation:* small pages, inline CSS, test with throttled network.
