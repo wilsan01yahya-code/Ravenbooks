@@ -111,6 +111,7 @@ Stop and ask the human before you:
 - List endpoints are paginated (default 20, max 100). `Books` has about 13,500 rows.
 - Use column names exactly as in the schema (naming is inconsistent: `Localisation` vs `localisation`); map them to clean field names in the API layer.
 - User-facing text is French first, kept in one place for later translation.
+- Write files with the editor tools, never PowerShell redirects (> or Out-File), which corrupt accented characters; after writing a file with accents, search it for U+FFFD.
 
 ## Git
 
