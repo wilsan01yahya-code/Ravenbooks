@@ -2,8 +2,9 @@ import { httpUrl } from "./httpUrl.js";
 
 export const SHOWCASE_CACHE_MS = 5 * 60 * 1000;
 const SHOWCASE_ERROR_LOG_MS = 60 * 1000;
-const SHOWCASE_SQL =
-  "SELECT id, title, authors, cover_url FROM Books WHERE cover_url LIKE 'http%' AND title IS NOT NULL AND title <> '' ORDER BY RAND() LIMIT 8";
+const SHOWCASE_COLUMNS = "id, title, authors, cover_url";
+const SHOWCASE_WHERE =
+  "cover_url LIKE 'http%' AND title IS NOT NULL AND title <> ''";
 
 let cache = null;
 let lastErrorLogAt = null;
@@ -36,6 +37,32 @@ function toShowcaseBook(row) {
   };
 }
 
+// Random-start scan: ORDER BY RAND() measured over 150 ms cold on
+// ravenbooks_dev, so pick a random id and take the next books with a
+// cover, wrapping around once. Uses the primary index, no filesort.
+async function fetchShowcaseRows(database) {
+  const [[range]] = await database.query(
+    "SELECT MIN(id) AS minId, MAX(id) AS maxId FROM Books"
+  );
+  if (range?.minId == null || range?.maxId == null) {
+    return [];
+  }
+  const startId =
+    range.minId + Math.floor(Math.random() * (range.maxId - range.minId + 1));
+  const [first] = await database.query(
+    `SELECT ${SHOWCASE_COLUMNS} FROM Books WHERE id >= ? AND ${SHOWCASE_WHERE} ORDER BY id LIMIT 8`,
+    [startId]
+  );
+  if (first.length >= 8) {
+    return first;
+  }
+  const [rest] = await database.query(
+    `SELECT ${SHOWCASE_COLUMNS} FROM Books WHERE id < ? AND ${SHOWCASE_WHERE} ORDER BY id LIMIT ?`,
+    [startId, 8 - first.length]
+  );
+  return [...first, ...rest];
+}
+
 export function resetShowcaseCache() {
   cache = null;
   lastErrorLogAt = null;
@@ -51,7 +78,7 @@ export async function getShowcaseBooks(
   }
 
   try {
-    const [rows] = await database.query(SHOWCASE_SQL);
+    const rows = await fetchShowcaseRows(database);
     const seen = new Set();
     const books = [];
     for (const row of rows ?? []) {

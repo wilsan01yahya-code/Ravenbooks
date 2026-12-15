@@ -18,11 +18,14 @@ function makeBooks(count) {
 function createShowcaseDatabase({ rows = [], error = null } = {}) {
   const database = {
     calls: 0,
-    query: async () => {
-      database.calls += 1;
+    query: async (sql) => {
       if (error) {
         throw error;
       }
+      if (sql.includes("MIN(id)")) {
+        return [[{ minId: 1, maxId: 100 }]];
+      }
+      database.calls += 1;
       return [rows];
     }
   };
