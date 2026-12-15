@@ -17,7 +17,7 @@ Give the agent **one task at a time**. Each task is one branch and one pull requ
 ## Loop 2 tasks
 
 - [x] **2.A Shelf-code parser and location object (no schema).** Add `src/services/location.js` to parse shelf codes defensively (keep raw value), and include a `location` object in every book API response. Missing shelf code returns a clear "Emplacement non renseigné" label. *Done when:* parser tests cover >=10 real examples (including missing/odd values), API tests cover missing location, and `npm run validate` passes. *Status:* merged to `main` at `fbded7a` via PR #2.
-- [x] **2.B Libraries table and API (migration + `GET /api/libraries`).** Paginated `GET /api/libraries` and `GET /api/libraries/:id`, backed by a `libraries` table linked to `Books.biblio` by foreign key (migration `001_create_libraries`). *Done when:* `npm run validate` passes and the migration runs with `npm run migrate`. *Status:* reached `main` at `630f7e6` without a PR, against the AGENTS.md rule on direct commits to main.
+- [x] **2.B Libraries table and API (migration + `GET /api/libraries`).** Paginated `GET /api/libraries` and `GET /api/libraries/:id`, backed by a `libraries` table linked to `Books.biblio` by foreign key (migration `001_create_libraries`). *Done when:* `npm run validate` passes and the migration runs with `npm run migrate`. *Status:* commits `c6024ba`, `c5239d6`, `6d7e54a`, `630f7e6` reached `main` without a pull request, contrary to the AGENTS.md rule "Never commit directly to `main`".
 
 ## Loop 3 tasks
 
