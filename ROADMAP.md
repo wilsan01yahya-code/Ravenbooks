@@ -77,7 +77,7 @@ A loop is finished only when **every** exit criterion is true. Do not start the 
 
 **Delivers:** home and search page, results list, book page with the "Où le trouver" block. Library pages (F4) are excluded from Loop 3 until the libraries task B is merged.
 
-**Status:** finished — 3.4 rendering security merged; design brief and foundation in progress; see `TASKS.md` for the task list and `docs/design-brief.md` for the design.
+**Status:** in progress - 3.1-3.4, 3.6a, 3.6b merged; 3.5 route-test audit and 3.7 accessibility/performance pass open
 
 **Risks:**
 - Slow pages on poor connections. *Mitigation:* small pages, inline CSS, test with throttled network.
@@ -145,10 +145,10 @@ After each loop, add one line: what went well, what went wrong, what rule was ad
 
 | Loop | Retrospective |
 |---|---|
-| 0 | Foundations are on `main`: seed import and live `/health` are verified, and `npm run validate` is green on Linux and Windows for push runs. `Ravenbooks.sql` was removed from `origin/main`; the old blob may remain reachable by SHA. The pull-request CI run and a clean-machine install are still unverified. |
-| 1 | Implemented and pushed on `loop-1/catalogue-api`: list/detail endpoints, parameterised filters, accent-insensitive search, and pagination verified against the full 13,528-row catalogue (search under 1 s). Merge to `main` and the pull-request CI run remain pending. |
-| 2 | |
-| 3 | Design brief written; rendering-security PR merged; task list restructured; next loop: 3.5–3.7 audit and foundation. |
+| 0 | Foundations reached `main` without a PR: first-parent log shows one-parent commits and no merge commit for loop-0/foundations; exact mechanism (direct commit or fast-forward) not confirmed. Seed import and live `/health` verified; `npm run validate` green on push (run 49241461292) and on pull_request for PR #8 (run 49339796923), Linux and Windows. `Ravenbooks.sql` was removed from `origin/main`; the old blob may remain reachable by SHA. A clean-machine install is still unverified. |
+| 1 | Merged via PR #1 (`loop-1/catalogue-api`); PR CI green on Linux and Windows (run 49243775013). List/detail endpoints, parameterised filters, accent-insensitive search, and pagination verified against the full 13,528-row catalogue (search under 1 s). |
+| 2 | 2.A shelf-code parser merged via PR #2; PR CI green (pull_request run 49265793886). 2.B libraries migration and `GET /api/libraries`: commits `c6024ba`, `c5239d6`, `6d7e54a`, `630f7e6` reached `main` without a pull request. |
+| 3 | Interim: 3.1-3.4, 3.6a (PR #8, 71e3f1b) and 3.6b (PR #9, 6395c6a) merged; PR CI green on Linux and Windows (#9 run 49346222573). 3.5 route-test audit and 3.7 accessibility/performance pass remain open; the 375 px light/dark visual check is not done and is tracked in 3.7. |
 | 4 | |
 | 5 | |
 | 6 | |
