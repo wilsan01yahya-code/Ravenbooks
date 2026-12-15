@@ -112,6 +112,11 @@ Seed and data hazards:
 | F8 | Anyone can send a contact message; admins can read them. |
 | F9 | Admins can add, edit, and delete books and libraries. |
 | F10 | The interface is in French. English is a later addition; Arabic (right-to-left) and Somali are possible later additions. **CONFIRM** language priority. |
+| F11 | The home page shows a "À découvrir" showcase of randomly chosen books that have a cover, each linking to its book page. It rotates automatically between two sets of four books, without JavaScript; it pauses on hover and keyboard focus and through a visible "Mettre en pause" control; it does not animate for visitors who prefer reduced motion. If the showcase cannot be built (database error or fewer than 4 books with a cover), the home page still renders normally without it. |
+
+### Home showcase
+
+The home page shows a "À découvrir" showcase of randomly chosen books that have a cover, each linking to its book page (`/livre/:id`). It rotates automatically between two sets of four books, without JavaScript; it pauses on hover and keyboard focus and through a visible "Mettre en pause" control; it does not animate for visitors who prefer reduced motion. If the showcase cannot be built (database error or fewer than 4 books with a cover), the home page still renders normally without it. Non-goals: no JavaScript, no change to the CSP, no tracking, no per-user personalisation. The acceptance criteria for this feature are criteria 10 to 15 in section 7.
 
 ## 5. Non-functional requirements
 
@@ -149,3 +154,9 @@ The project is acceptable for version 1 when all of the following are true:
 7. All tests pass in CI on the latest commit, and a manual check on a real phone confirms the book page is usable.
 8. `Ravenbooks.sql` and `.env` are not in the Git history.
 9. `npm run validate` passes from a clean checkout and fails if `.env` or a database dump is tracked.
+10. The home page contains a showcase of 8 distinct books, in two sets of four, each with a cover image, title and a link to /livre/:id.
+11. Every showcase cover is an http(s) URL; books without a cover never appear.
+12. The home page still returns 200 and shows the search form when the showcase query fails.
+13. With prefers-reduced-motion the CSS has no animation.
+14. The home page stays under 50 KB.
+15. The showcase selection is cached in memory for 5 minutes.
