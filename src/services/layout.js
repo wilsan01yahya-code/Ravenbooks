@@ -93,14 +93,16 @@ a:focus-visible, input:focus-visible, select:focus-visible, button:focus-visible
 }
 .header-search {
   display: flex;
+  flex-direction: row;
   flex-wrap: nowrap;
   gap: var(--space-2);
   align-items: center;
-  flex: 1 1 16rem;
+  flex: 1 1 100%;
   min-inline-size: 0;
 }
-.header-search .field { display: flex; flex: 1 1 10rem; min-inline-size: 0; }
-.header-search input { min-inline-size: 0; }
+.header-search .field { display: flex; flex: 1 1 12rem; min-inline-size: 0; }
+.header-search input { flex: 1 1 12rem; min-inline-size: 0; block-size: 2.75rem; }
+.header-search button { flex: 0 0 auto; block-size: 2.75rem; }
 .visually-hidden {
   position: absolute;
   inline-size: 1px;
